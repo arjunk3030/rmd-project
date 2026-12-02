@@ -1,6 +1,6 @@
 {
   "plate_thickness_mm": 3.7,
-  "wall_inner_gap_mm": 20.0,
+  "wall_inner_gap_mm": 55.0,
   "gear_face_width_mm": 10.0,
   "link_width_mm": 18,
   "bearing_outer_diameter_mm": 10,

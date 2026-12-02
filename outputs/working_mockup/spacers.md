@@ -6,8 +6,8 @@ retaining hardware and clearances are not specified. Some gaps may require
 multiple spacers or a bearing carrier. Quantities below are the number of gaps
 or joint stacks, not a confirmed bill of materials.
 
-Inputs: wall **inside face gap 20.00 mm**, wall thickness 3.00 mm,
-link thickness 3.70 mm. The wall centers are at ±11.50 mm.
+Inputs: wall **inside face gap 55.00 mm**, wall thickness 3.00 mm,
+link thickness 3.70 mm. The wall centers are at ±29.00 mm.
 
 | Location | Gap or stack quantity, both wings | Nominal face gap (mm) | Design needed |
 |---|---:|---:|---|
@@ -15,15 +15,15 @@ link thickness 3.70 mm. The wall centers are at ±11.50 mm.
 | B: shoulder coupler to triangle | 2 | 2.30 | Inner-race spacer stack per pivot |
 | D: crank to elbow coupler | 2 | 16.30 | Inner-race spacer stack per pivot |
 | Q: elbow coupler to outer L | 2 | 2.30 | Inner-race spacer stack per pivot |
-| E: triangle to outer L | 2 | 64.30 | Long shaft requires supported carrier and separate bearing spacers; not a single specified sleeve |
+| E: triangle to outer L | 2 | 99.30 | Long shaft requires supported carrier and separate bearing spacers; not a single specified sleeve |
 | S: triangle to adjacent wall | 2 | 19.15 | Locate shoulder assembly; race arrangement and support not yet designed |
 | O: crank face to adjacent wall | 4 | 5.15 | Establish bearing and shaft stops; the crank hub projects outward |
-| Three gears: gear face to inside wall | 6 | 5.00 | Position gears; gear hubs, bearing-race locations and stops not yet designed |
-| Between the two wall inside faces | 1 assembly | 20.00 | Structural standoffs, quantity/positions not yet designed; do not infer a single loose spacer per shaft |
+| Three gears: gear face to inside wall | 6 | 22.50 | Position gears; gear hubs, bearing-race locations and stops not yet designed |
+| Between the two wall inside faces | 1 assembly | 55.00 | Structural standoffs, quantity/positions not yet designed; do not infer a single loose spacer per shaft |
 
 At O, the 5.15 mm gap is measured from the printed crank face to
 the wall. The 10 mm-long crank hub projects away from that wall. A collar, bearing
-or hub can occupy a listed gap. The E faces are 64.30 mm apart with current link
+or hub can occupy a listed gap. The E faces are 99.30 mm apart with current link
 planes and thickness; this span is a structural concern, not a recommendation to
 make a 64.3 mm unsupported tube.
 
@@ -46,9 +46,9 @@ print list; verify contact faces and clearance first.
 | Q: elbow coupler bearing to L bearing | 2 | 3.00 |
 | S: triangle bearing to adjacent wall bearing | 2 | 19.50 |
 | O: support bearing to crank face, both sides | 4 | 5.15 |
-| Gear face to wall bearing, both sides, three gears | up to 6 | 5.00 |
+| Gear face to wall bearing, both sides, three gears | up to 6 | 22.50 |
 
-For E, the bearing-center-plane separation is 68.00 mm.
+For E, the bearing-center-plane separation is 103.00 mm.
 Do **not** CAD a full-length sleeve as the solution: the shaft needs an actual
 supported carrier, whose bearings, axial positions and spacers have not been designed.
 Nominal 6 mm shaft bores are only starting geometry; select the actual shaft fit.

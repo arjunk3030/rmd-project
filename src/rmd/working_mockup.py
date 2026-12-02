@@ -27,6 +27,11 @@ def build():
     # Register both complete wings to the four existing support holes.
     planes = {'crank1':-20, 'coupler1':-40, 'rocker1':-34, 'inner_spar':-34,
               'crank2_direct':20, 'rod2_direct':40, 'elbow_horn':34, 'outer_spar':34}
+    shift_depth = (wall_gap - 20) / 2
+    def outside(x):
+        return x + math.copysign(1, x) * shift_depth
+
+    planes = {part: outside(x) for part, x in planes.items()}
     for frame in frames:
         # The prior viewer carries a separate through-wall motor shaft.
         frame['parts'] = [part for part in frame['parts'] if part['name'] != 'top_motor_shaft']
@@ -43,6 +48,8 @@ def build():
                 part[end][1] += shift
                 if name in planes:
                     part[end][0] = planes[name]
+                elif name in ('motor_shaft', 'shoulder_shaft'):
+                    part[end][0] = outside(part[end][0])
         frame.update(gears=[], panels={}, panel_variants={'tapered':{}, 'rectangular':{}},
                      rib_variants={'tapered':{}, 'rectangular':{}}, rigid_faces=[])
         p = {part['name']:part for part in frame['parts']}
@@ -72,13 +79,14 @@ def build():
         for shaft_side in ('R','L'):
             def pt(name,end): return parts[shaft_side+'/'+name][end]
             joints={'O':(pt('crank1','p'),(-23.85,23.85)), 'A':(pt('crank1','q'),(-47.85,-12.15)),
-                    'B':(pt('rocker1','q'),(-47.85,-26.15)), 'S':(pt('rocker1','p'),(min(-34,-wall_center)-7.85,max(-34,wall_center)+7.85)),
+                    'B':(pt('rocker1','q'),(-47.85,-26.15)), 'S':(pt('rocker1','p'),(-41.85,19.35)),
                     'D':(pt('crank2_direct','q'),(12.15,47.85)), 'E':(pt('inner_spar','q'),(-46.85,41.85)),
                     'Q':(pt('elbow_horn','q'),(26.15,47.85))}
             for bar_side in ('R','L'):
                 for bar,links in [('crank1',{'O','A'}),('coupler1',{'A','B'}),('crank2_direct',{'O','D'}),('rod2_direct',{'D','Q'})]:
                     part=parts[bar_side+'/'+bar];a=np.array(part['p']);b=np.array(part['q']);axis=b[1:]-a[1:];den=float(axis@axis)
                     for joint,(p,(lo,hi)) in joints.items():
+                        lo, hi = outside(lo), outside(hi)
                         if shaft_side==bar_side and joint in links:continue
                         if hi<a[0]-1.85 or lo>a[0]+1.85:continue
                         u=max(0,min(1,float((np.array(p[1:])-a[1:])@axis/den)))
@@ -90,7 +98,7 @@ def build():
     report={'scope':'Sampled 6 mm shaft vs 18 mm blue-bar centerline envelopes only; no triangle, L, collars, supports, gears, motor or continuous-motion collision audit.',
             'samples':len(frames),'status':'FAIL' if collisions else 'NO CONFLICTS IN LIMITED SCREEN',
             'conflicts':list(collisions.values()),'build_ready':False}
-    dims = {'Wall':'142.7 × 77.7 × 3 mm · four Ø9.99 mm holes', 'Input spacing':'66 mm', 'Input shafts':'6 mm D-shafts with direct-fit cranks',
+    dims = {'Wall':'142.7 × 77.7 × 3 mm · four Ø9.99 mm holes', 'Input spacing':'66 mm', 'Inside wall gap':f'{wall_gap:g} mm', 'Input shafts':'6 mm D-shafts with direct-fit cranks',
             'Inner link':'Cropped S–B–E shoulder L, 3.7 mm thick', 'Wing gears':'25 teeth · approx. 68.4 mm OD',
             'Gear to ground':'3.5 mm nominal with walls on level ground',
             'Gear / shaft':'Gear tips overlap the modeled continuous Ø6 mm shoulder shaft by up to 2.2 mm', 'Upper hole to edge':'1.46 mm',
@@ -104,7 +112,7 @@ def build():
     write_schedule(cfg, planes, out / 'spacers.md')
     (out / 'build_notes.md').write_text("""# Printed-wall two-wing mockup
 
-The 142.7 × 77.7 × 3 mm walls use the four original 9.99 mm bores.
+The 142.7 × 77.7 × 3 mm walls are spaced 55 mm apart inside and use the four original 9.99 mm bores.
 Inputs are 66 mm apart and 37.7 mm above the base. Each shoulder is
 10 mm outward and 33.541 mm higher, leaving 1.464 mm above its hole.
 Both inner links follow replacement_triangle_L_opposite_125_percent.stl.
@@ -133,12 +141,12 @@ to these values until the CAD assembly and hardware have been checked.
 
 | Joint | Visual shaft length | Illustrated retention | Unresolved stack |
 |---|---:|---|---|
-| O input | 47.7 | D-shaft with direct-fit cranks | Axial retention and actual shaft length to verify. |
+| O input | 82.7 | D-shaft with direct-fit cranks | Axial retention and actual shaft length to verify. |
 | A | 35.7 | Two schematic thin rings | About 16.3 between link faces; bearing protrusion and race spacers unresolved. |
 | B | 21.7 | Two schematic thin rings | About 2.3 between link faces; bearing protrusion and race spacers unresolved. |
-| S | 61.2 | Two schematic thin rings | Supports and shoulder piece must be located, and fixed/rotating bearing races resolved. |
+| S | 96.2 | Two schematic thin rings | Supports and shoulder piece must be located, and fixed/rotating bearing races resolved. |
 | D | 35.7 | Two schematic thin rings | About 16.3 between link faces; bearing protrusion and race spacers unresolved. |
-| E elbow | 88.7 | One 20 OD × 8 wide collar, one schematic thin ring | 64.3 between link faces; needs a supported carrier and separately designed race spacers. |
+| E elbow | 123.7 | One 20 OD × 8 wide collar, one schematic thin ring | 99.3 between link faces; needs a supported carrier and separately designed race spacers. |
 | Q | 21.7 | Two schematic thin rings | About 2.3 between link faces; bearing protrusion and race spacers unresolved. |
 
 No idler shafts are required in the three-gear concept. The motor

@@ -1,6 +1,6 @@
 # Printed-wall two-wing mockup
 
-The 142.7 × 77.7 × 3 mm walls use the four original 9.99 mm bores.
+The 142.7 × 77.7 × 3 mm walls are spaced 55 mm apart inside and use the four original 9.99 mm bores.
 Inputs are 66 mm apart and 37.7 mm above the base. Each shoulder is
 10 mm outward and 33.541 mm higher, leaving 1.464 mm above its hole.
 Both inner links follow replacement_triangle_L_opposite_125_percent.stl.

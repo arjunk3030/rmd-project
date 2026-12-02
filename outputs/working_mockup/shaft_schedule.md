@@ -7,12 +7,12 @@ to these values until the CAD assembly and hardware have been checked.
 
 | Joint | Visual shaft length | Illustrated retention | Unresolved stack |
 |---|---:|---|---|
-| O input | 47.7 | D-shaft with direct-fit cranks | Axial retention and actual shaft length to verify. |
+| O input | 82.7 | D-shaft with direct-fit cranks | Axial retention and actual shaft length to verify. |
 | A | 35.7 | Two schematic thin rings | About 16.3 between link faces; bearing protrusion and race spacers unresolved. |
 | B | 21.7 | Two schematic thin rings | About 2.3 between link faces; bearing protrusion and race spacers unresolved. |
-| S | 61.2 | Two schematic thin rings | Supports and shoulder piece must be located, and fixed/rotating bearing races resolved. |
+| S | 96.2 | Two schematic thin rings | Supports and shoulder piece must be located, and fixed/rotating bearing races resolved. |
 | D | 35.7 | Two schematic thin rings | About 16.3 between link faces; bearing protrusion and race spacers unresolved. |
-| E elbow | 88.7 | One 20 OD × 8 wide collar, one schematic thin ring | 64.3 between link faces; needs a supported carrier and separately designed race spacers. |
+| E elbow | 123.7 | One 20 OD × 8 wide collar, one schematic thin ring | 99.3 between link faces; needs a supported carrier and separately designed race spacers. |
 | Q | 21.7 | Two schematic thin rings | About 2.3 between link faces; bearing protrusion and race spacers unresolved. |
 
 No idler shafts are required in the three-gear concept. The motor
