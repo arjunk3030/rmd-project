@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="190mm" height="250mm" viewBox="0 0 190 250">
+ <rect width="190" height="250" fill="#fff"/>
+ <g font-family="sans-serif" fill="#222" font-size="3.4">
+  <text x="10" y="9" font-size="5.4" font-weight="bold">Bat wing · cloth pattern</text>
+  <text x="10" y="16">Print at 100%. Trace both pieces twice, flipping for the opposite wing.</text>
+  <path d="M126 25h50 m-50 -2v4 m50 -4v4" stroke="#222" stroke-width=".35"/>
+  <text x="135" y="32">50 mm check</text>
+  <text x="10" y="29" font-weight="bold">INNER · shoulder to elbow</text>
+  <g transform="translate(25 48)">
+   <path d="M18 0 H114 Q121 15 119 35 L116 61 Q99 45 84 70 Q60 51 40 61 Q20 42 18 0 Z" fill="#e9e1ed" stroke="#222" stroke-width=".35"/>
+   <path d="M18 0 H114 M39 1 L41 58 M73 1 L84 67" stroke="#76548e" stroke-width=".65" stroke-dasharray="2 1" fill="none"/>
+   <path d="M0 0H18 M114 0H125" stroke="#555" stroke-width=".25" stroke-dasharray="1 1"/>
+   <circle cx="0" cy="0" r="1" fill="none" stroke="#555" stroke-width=".3"/><circle cx="125" cy="0" r="1" fill="none" stroke="#555" stroke-width=".3"/>
+   <text x="-8" y="-4">Shoulder S</text><text x="118" y="-4">Elbow E</text>
+   <text x="38" y="33">57</text><text x="74" y="37">67</text>
+  </g>
+  <text x="10" y="130" font-weight="bold">OUTER · elbow to tip</text>
+  <g transform="translate(16 149)">
+   <path d="M12 0 H150 L155 3 Q135 24 126 37 Q109 24 92 56 Q70 39 56 65 Q36 47 14 60 Q10 32 12 0 Z" fill="#e9e1ed" stroke="#222" stroke-width=".35"/>
+   <path d="M12 0H150 M35 1L56 62 M69 1L92 53 M108 1L126 34" stroke="#76548e" stroke-width=".65" stroke-dasharray="2 1" fill="none"/>
+   <path d="M0 0H12" stroke="#555" stroke-width=".25" stroke-dasharray="1 1"/>
+   <circle cx="0" cy="0" r="1" fill="none" stroke="#555" stroke-width=".3"/>
+   <text x="-4" y="-4">Elbow E</text><text x="145" y="-4">Tip</text>
+   <text x="39" y="35">65</text><text x="75" y="30">57</text><text x="110" y="17">38</text>
+  </g>
+  <text x="10" y="229">Solid outline = finished edge. Add 5 mm around cut edges if hemming.</text>
+  <text x="10" y="236">Dashed purple = spar line or rod centerline. Rod labels are lengths in mm.</text>
+  <text x="10" y="243">Attach each panel only to its own spar. Leave the elbow edges free.</text>
+ </g>
+</svg>

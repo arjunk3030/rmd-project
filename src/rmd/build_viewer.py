@@ -21,6 +21,33 @@ def write_viewer(frames,meta,dimensions,audit,path,*,generate_related=True):
         meta['face_mount'] = json.loads((CONFIG_DIR/'presentation/mounted_face.json').read_text())
         renderer = (Path(__file__).parent/'templates/mounted_face.js').read_text()
         html = html.replace('/* MOUNTED_FACE */', renderer)
+        import re
+        import xml.etree.ElementTree as ET
+        pattern = ET.parse(path.parent/'wings/cloth-wing-pattern-1to1.svg')
+        meta['cloth_wings'] = []
+        for group in pattern.findall('.//{*}g[@transform]'):
+            outline, ribs, *_ = group.findall('{*}path')
+            points = []
+            for cmd, values in re.findall(r'([MLHQZ])([^MLHQZ]*)', outline.get('d')):
+                xs = [float(x) for x in values.split()]
+                if cmd in 'ML':
+                    points.append(xs)
+                elif cmd == 'H':
+                    points.append([xs[0], points[-1][1]])
+                elif cmd == 'Q':
+                    a, b = points[-1]
+                    cx, cy, x, y = xs
+                    for step in range(1, 9):
+                        t = step/8
+                        points.append([(1-t)**2*a+2*t*(1-t)*cx+t*t*x,
+                                       (1-t)**2*b+2*t*(1-t)*cy+t*t*y])
+            lines = [[[float(a),float(b)],[float(c),float(d)]] for a,b,c,d in
+                     re.findall(r'M(\d+) (\d+)L(\d+) (\d+)', ribs.get('d'))]
+            meta['cloth_wings'].append(dict(outline=points,lines=lines))
+        html = html.replace('/* CLOTH_WINGS */', (Path(__file__).parent/'templates/cloth_wings.js').read_text())
+        html = html.replace('>panels</label>', '>cloth wings &amp; rods</label>')
+        html = html.replace('<div id="status">', '<p><a href="wings/cloth-wing-pattern-1to1.svg">Full-size cloth pattern</a></p><div id="status">')
+
         html = html.replace('>bat cover</label>', '>face &amp; standoffs</label>')
         html = html.replace('<div id="status">', '<p><a href="bat_face/bat_face_112pct_15mm_mounted.stl" download>Mounted face STL</a> · <a href="bat_face/bat_standoff_36mm.stl" download>Standoff STL (print three)</a></p><div id="status">')
     if meta.get('mockup'):
