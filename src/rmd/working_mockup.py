@@ -71,7 +71,7 @@ def build():
         parts={p['name']:p for p in frame['parts']}
         for shaft_side in ('R','L'):
             def pt(name,end): return parts[shaft_side+'/'+name][end]
-            joints={'O':(pt('crank1','p'),(-36.85,36.85)), 'A':(pt('crank1','q'),(-47.85,-12.15)),
+            joints={'O':(pt('crank1','p'),(-23.85,23.85)), 'A':(pt('crank1','q'),(-47.85,-12.15)),
                     'B':(pt('rocker1','q'),(-47.85,-26.15)), 'S':(pt('rocker1','p'),(min(-34,-wall_center)-7.85,max(-34,wall_center)+7.85)),
                     'D':(pt('crank2_direct','q'),(12.15,47.85)), 'E':(pt('inner_spar','q'),(-46.85,41.85)),
                     'Q':(pt('elbow_horn','q'),(26.15,47.85))}
@@ -90,7 +90,7 @@ def build():
     report={'scope':'Sampled 6 mm shaft vs 18 mm blue-bar centerline envelopes only; no triangle, L, collars, supports, gears, motor or continuous-motion collision audit.',
             'samples':len(frames),'status':'FAIL' if collisions else 'NO CONFLICTS IN LIMITED SCREEN',
             'conflicts':list(collisions.values()),'build_ready':False}
-    dims = {'Wall':'142.7 × 77.7 × 3 mm · four Ø9.99 mm holes', 'Input spacing':'66 mm',
+    dims = {'Wall':'142.7 × 77.7 × 3 mm · four Ø9.99 mm holes', 'Input spacing':'66 mm', 'Input shafts':'6 mm D-shafts with direct-fit cranks',
             'Inner link':'Cropped S–B–E shoulder L, 3.7 mm thick', 'Wing gears':'25 teeth · approx. 68.4 mm OD',
             'Gear to ground':'3.5 mm nominal with walls on level ground',
             'Gear / shaft':'Gear tips overlap the modeled continuous Ø6 mm shoulder shaft by up to 2.2 mm', 'Upper hole to edge':'1.46 mm',
@@ -110,6 +110,8 @@ Inputs are 66 mm apart and 37.7 mm above the base. Each shoulder is
 Both inner links follow replacement_triangle_L_opposite_125_percent.stl.
 The wing gear profile follows batgearsL.STL (25 teeth, approximately 68.4 mm OD).
 The bottom of the wall sits about 3.5 mm below the gear tips.
+
+The input cranks seat directly on D-shafts. Axial retention is unspecified.
 
 The motor is illustrated on a saddle over the rear wall with two external ties.
 Its shaft passes over the top edge. The saddle, ties, 24 × 20 × 20 mm motor
@@ -131,7 +133,7 @@ to these values until the CAD assembly and hardware have been checked.
 
 | Joint | Visual shaft length | Illustrated retention | Unresolved stack |
 |---|---:|---|---|
-| O input | 73.7 | Two fixed crank hubs | Gear hub locking, motor/gear drive and end retention. |
+| O input | 47.7 | D-shaft with direct-fit cranks | Axial retention and actual shaft length to verify. |
 | A | 35.7 | Two schematic thin rings | About 16.3 between link faces; bearing protrusion and race spacers unresolved. |
 | B | 21.7 | Two schematic thin rings | About 2.3 between link faces; bearing protrusion and race spacers unresolved. |
 | S | 61.2 | Two schematic thin rings | Supports and shoulder piece must be located, and fixed/rotating bearing races resolved. |

@@ -7,7 +7,7 @@ to these values until the CAD assembly and hardware have been checked.
 
 | Joint | Visual shaft length | Illustrated retention | Unresolved stack |
 |---|---:|---|---|
-| O input | 73.7 | Two fixed crank hubs | Gear hub locking, motor/gear drive and end retention. |
+| O input | 47.7 | D-shaft with direct-fit cranks | Axial retention and actual shaft length to verify. |
 | A | 35.7 | Two schematic thin rings | About 16.3 between link faces; bearing protrusion and race spacers unresolved. |
 | B | 21.7 | Two schematic thin rings | About 2.3 between link faces; bearing protrusion and race spacers unresolved. |
 | S | 61.2 | Two schematic thin rings | Supports and shoulder piece must be located, and fixed/rotating bearing races resolved. |

@@ -14,7 +14,7 @@ function drawMockup(fr,cfg,poly,hardware,highlight=false,structure=true){
   const outline=bores.length?hull([...points,...bores.flatMap(c=>circle(c,r))]):points;
   const shift=(ps,dx)=>ps.map(p=>[p[0]+dx,p[1],p[2]]);
   const lo=shift(outline,-thickness/2),hi=shift(outline,thickness/2);
-  const holes=bores.map(c=>circle(c,c[3]===undefined?cfg.bearing_outer_diameter_mm/2:c[3])).concat(cutouts);
+  const holes=bores.filter(c=>c[3]!==0).map(c=>circle(c,c[3]===undefined?cfg.bearing_outer_diameter_mm/2:c[3])).concat(cutouts);
   poly(lo,color,holes.map(h=>shift(h,-thickness/2)));poly(hi,color,holes.map(h=>shift(h,thickness/2)));
   for(const boundary of [outline,...holes]){const a=shift(boundary,-thickness/2),b=shift(boundary,thickness/2);for(let i=0;i<a.length;i++){const j=(i+1)%a.length;poly([a[i],a[j],b[j],b[i]],color);}}
  }
@@ -64,9 +64,9 @@ function drawMockup(fr,cfg,poly,hardware,highlight=false,structure=true){
    cylBetween(at(reach,earRadial),at(reach+1.8,earRadial),2.75,'#8795a3',12);
   }
  }
- function bar(a,b,color,bores=[]){
+ function bar(a,b,color,bores=[],cutouts=[]){
   const length=Math.hypot(b[1]-a[1],b[2]-a[2]),dy=-(b[2]-a[2])/length*cfg.link_width_mm/2,dz=(b[1]-a[1])/length*cfg.link_width_mm/2;
-  prism([[a[0],a[1]+dy,a[2]+dz],[b[0],b[1]+dy,b[2]+dz],[b[0],b[1]-dy,b[2]-dz],[a[0],a[1]-dy,a[2]-dz]],t,color,bores);
+  prism([[a[0],a[1]+dy,a[2]+dz],[b[0],b[1]+dy,b[2]+dz],[b[0],b[1]-dy,b[2]-dz],[a[0],a[1]-dy,a[2]-dz]],t,color,bores,cutouts);
  }
  for(const side of (cfg.two_wings?['R','L']:['R'])){
   const p=(name,end)=>parts[side+'/'+name][end];
@@ -74,6 +74,24 @@ function drawMockup(fr,cfg,poly,hardware,highlight=false,structure=true){
   const split=!!cfg.split_face;
   if(split){
    const OD=p('crank2_direct','p');
+   if(cfg.printed_wall){
+    // The shaft flat and both crank bores share a clocking reference.
+    const phase=Math.atan2(A[2]-O[2],A[1]-O[1]);
+    const dSection=(x,r)=>Array.from({length:29},(_,i)=>{
+      const a=phase+Math.PI*(.23+1.54*i/28);
+      return [x,O[1]+r*Math.cos(a),O[2]+r*Math.sin(a)];
+    });
+    // Keep a bearing boss around each D bore using the same bar envelope.
+    for(const [input,pin] of [[O,A],[OD,D]]){
+      bar(input,pin,'#438bff',[[...input,0],pin],[dSection(input[0],3.075)]);
+    }
+    const low=dSection(O[0]-t/2-2,3),high=dSection(OD[0]+t/2+2,3);
+    poly(low,'#8795a3');poly(high,'#8795a3');
+    for(let i=0;i<low.length;i++){
+      const j=(i+1)%low.length;
+      poly([low[i],low[j],high[j],high[i]],'#8795a3');
+    }
+   }else{
    bar(O,A,'#438bff',[[...O,cfg.screw_diameter_mm/2],A]);
    bar(OD,D,'#438bff',[[...OD,cfg.screw_diameter_mm/2],D]);
    ring([(O[0]+OD[0])/2,O[1],O[2]],cfg.screw_diameter_mm/2,0,Math.abs(OD[0]-O[0])+(cfg.two_wings?2*(t/2+cfg.clamp_hub_length_mm+5):4),'#8795a3',12);
@@ -82,6 +100,7 @@ function drawMockup(fr,cfg,poly,hardware,highlight=false,structure=true){
     clampHub([O[0]-t/2-w/2,O[1],O[2]],A,'#438bff');
     clampHub([OD[0]+t/2+w/2,OD[1],OD[2]],D,'#438bff');
     // The two fixed crank hubs retain the input shaft axially; gear locking remains to be designed.
+   }
    }
    // No clamp hubs here: the 20 x 10 mm hub does not fit this concept's axial gaps (see build notes).
    if(structure&&!cfg.two_wings)ring([21.5,O[1],O[2]],7,0,5,'#687687',16);

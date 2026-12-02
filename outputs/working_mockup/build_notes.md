@@ -7,6 +7,8 @@ Both inner links follow replacement_triangle_L_opposite_125_percent.stl.
 The wing gear profile follows batgearsL.STL (25 teeth, approximately 68.4 mm OD).
 The bottom of the wall sits about 3.5 mm below the gear tips.
 
+The input cranks seat directly on D-shafts. Axial retention is unspecified.
+
 The motor is illustrated on a saddle over the rear wall with two external ties.
 Its shaft passes over the top edge. The saddle, ties, 24 × 20 × 20 mm motor
 is illustrative. The motor uses a matching 25-tooth gear. The gear tips sweep 34.2 mm from the input axis. The nearest surface of the
