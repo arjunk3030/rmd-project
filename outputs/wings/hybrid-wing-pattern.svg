@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="190mm" height="250mm" viewBox="0 0 190 250">
+<rect width="190" height="250" fill="#fff"/>
+<g font-family="sans-serif" fill="#26232a" font-size="3.4" stroke-width=".35">
+<text x="10" y="10" font-size="5.5" font-weight="bold">Bat wing · combined build</text>
+<text x="10" y="17">Print at 100%. Make one of each panel per side. Flip the pattern for the other wing.</text>
+<path d="M130 27h50 m-50 -2v4 m50 -4v4" stroke="#222"/><text x="145" y="34">50 mm check</text>
+<text x="10" y="32" font-weight="bold">INNER · matte black rigid sheet</text>
+<g transform="translate(25 48)">
+<path d="M0 0H125" stroke="#666" stroke-dasharray="2 1"/><text y="-3">S</text><text x="125" y="-3">E</text>
+<polygon points="32,24 51,17 78,10 105,3 114,4 112,24 102,39 87,33 71,52 54,43 37,48 32,37" fill="#dedde1" stroke="#292830"/>
+<path d="M12 28.57L125 0" stroke="#165b76" stroke-dasharray="2 1"/>
+<circle cx="49" cy="19.2" r="3" fill="none" stroke="#165b76"/><path d="M48 19.2h2 m-1 -1v2" stroke="#165b76"/><circle cx="94" cy="7.8" r="3" fill="none" stroke="#165b76"/><path d="M93 7.8h2 m-1 -1v2" stroke="#165b76"/>
+</g>
+<text x="10" y="110">Two mounting centers lie on the diagonal B–E arm of the cropped L-link.</text>
+<text x="10" y="119" font-weight="bold">OUTER · black cloth on rear-facing rods</text>
+<g transform="translate(16 137)">
+<path d="M0 0H150" stroke="#666" stroke-dasharray="2 1"/><text y="-4">E</text><text x="147" y="-4">Tip</text>
+<polygon points="30,0 150,0 155,3 144,16 126,37 111,30 92,56 74,44 56,65 42,52 30,52" fill="#dedde1" stroke="#292830"/>
+<path d="M30 0H150" stroke="#165b76"/><circle cx="42" cy="0" r="3" fill="none" stroke="#165b76"/><path d="M41 0h2 m-1 -1v2" stroke="#165b76"/><circle cx="118" cy="0" r="3" fill="none" stroke="#165b76"/><path d="M117 0h2 m-1 -1v2" stroke="#165b76"/><path d="M40 0L56 62" fill="none" stroke="#76548e" stroke-dasharray="2 1"/><text x="50.0" y="31.0">64 mm</text><path d="M71 0L92 53" fill="none" stroke="#76548e" stroke-dasharray="2 1"/><text x="83.5" y="26.5">57 mm</text><path d="M108 0L126 34" fill="none" stroke="#76548e" stroke-dasharray="2 1"/><text x="119.0" y="17.0">38 mm</text>
+</g>
+<text x="10" y="214">Blue circles mark mount centers. Use ~14 mm spacers measured from the spar face.</text>
+<text x="10" y="222">Cloth ribs use 1.5 mm carbon rod. Add a 120 mm leading rod along the blue line.</text>
+<text x="10" y="230">Bind ribs to the leading rod, capture tips in pockets, and add 5 mm for cloth hems.</text>
+<text x="10" y="238">Attach each panel to its own link. Leave the gap at the elbow free.</text>
+</g></svg>

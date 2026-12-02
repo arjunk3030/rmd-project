@@ -18,6 +18,7 @@ def write_viewer(frames,meta,dimensions,audit,path,*,generate_related=True):
         meta['other_viewer']='direct_3d.html' if meta.get('integrated_crank') else 'single_face_3d.html'
     html=HTML.replace("/* MOCKUP_GEOMETRY */", (Path(__file__).parent/"templates/mockup_geometry.js").read_text() if meta.get("mockup") else "")
     if path.name == 'working_mockup_3d.html':
+        meta['hybrid_wing'] = json.loads((CONFIG_DIR/'presentation/hybrid_wing.json').read_text())
         meta['face_mount'] = json.loads((CONFIG_DIR/'presentation/mounted_face.json').read_text())
         renderer = (Path(__file__).parent/'templates/mounted_face.js').read_text()
         html = html.replace('/* MOUNTED_FACE */', renderer)
@@ -47,7 +48,7 @@ def write_viewer(frames,meta,dimensions,audit,path,*,generate_related=True):
         html = html.replace('/* CLOTH_WINGS */', (Path(__file__).parent/'templates/cloth_wings.js').read_text())
         html = html.replace('<!-- CLOTH_ORIENTATION -->', '<label>Wing layout <select id="wing-layout"><option value="combined">Combined · rigid + cloth</option><option value="down">Along linkage plane · rigid sheet</option><option value="perpendicular">Perpendicular toward rear · cloth + ribs</option></select></label>')
         html = html.replace('>panels</label>', '>wing panels</label>')
-        html = html.replace('<div id="status">', '<p><a href="wings/cloth-wing-pattern-1to1.svg">Full-size wing pattern</a></p><div id="status">')
+        html = html.replace('<div id="status">', '<p><a href="wings/cloth-wing-pattern-1to1.svg">Comparison pattern</a> · <a href="wings/hybrid-wing-pattern.svg">Combined build pattern</a></p><div id="status">')
 
         html = html.replace('>bat cover</label>', '>face &amp; standoffs</label>')
         html = html.replace('<div id="status">', '<p><a href="bat_face/bat_face_112pct_15mm_mounted.stl" download>Mounted face STL</a> · <a href="bat_face/bat_standoff_36mm.stl" download>Standoff STL (print three)</a></p><div id="status">')
