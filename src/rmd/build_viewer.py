@@ -45,7 +45,7 @@ def write_viewer(frames,meta,dimensions,audit,path,*,generate_related=True):
                      re.findall(r'M(\d+) (\d+)\s*L(\d+) (\d+)', ribs.get('d'))]
             meta['cloth_wings'].append(dict(outline=points,lines=lines))
         html = html.replace('/* CLOTH_WINGS */', (Path(__file__).parent/'templates/cloth_wings.js').read_text())
-        html = html.replace('<!-- CLOTH_ORIENTATION -->', '<label>Wing layout <select id="wing-layout"><option value="down">Along linkage plane · rigid sheet</option><option value="perpendicular">Perpendicular toward rear · cloth + ribs</option></select></label>')
+        html = html.replace('<!-- CLOTH_ORIENTATION -->', '<label>Wing layout <select id="wing-layout"><option value="combined">Combined · rigid + cloth</option><option value="down">Along linkage plane · rigid sheet</option><option value="perpendicular">Perpendicular toward rear · cloth + ribs</option></select></label>')
         html = html.replace('>panels</label>', '>wing panels</label>')
         html = html.replace('<div id="status">', '<p><a href="wings/cloth-wing-pattern-1to1.svg">Full-size wing pattern</a></p><div id="status">')
 

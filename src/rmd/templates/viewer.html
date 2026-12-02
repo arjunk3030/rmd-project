@@ -57,7 +57,8 @@ function draw(){
  if(!view.inner)for(const face of fr.rigid_faces||[])poly(face.points,face.color);
  if(META.cloth_wings && elById('membranes').checked && !view.inner){
   const layout=elById('wing-layout').value;
-  drawWingPanels(fr,META.cloth_wings,poly,line,layout==='perpendicular');
+  if(layout!=='perpendicular')drawWingPanels(fr,META.cloth_wings,poly,line,false);
+  if(layout!=='down')drawWingPanels(fr,META.cloth_wings,poly,line,true);
  }
  if(elById('membranes').checked)for(const[n,q]of Object.entries(view.panels))poly(q,BAT?(n.includes('inner')?'#342a39':'#443347'):n.includes('inner')?'rgba(42,157,143,.5)':'rgba(233,196,106,.45)');
  for(const p of view.parts){const n=p.name;if(MOCKUP&&!/motor_shaft|shoulder_shaft/.test(n))continue;if(n.includes('_finger_'))continue;if(BAT&&!view.inner&&!elById('structure').checked&&!n.includes('spar'))continue;if(!view.inner&&!elById('structure').checked&&/shaft|hub|clamp|frame_spacer|motor_pilot/.test(n))continue;const col=META.integrated_crank&&n.includes('crank2_direct')?'#438bff':n.includes('spar')?'#e8ecf1':/crank1|coupler1/.test(n)?'#438bff':n.includes('rocker1')?'#17becf':/crank2|rod2/.test(n)?'#ff8c1a':n.includes('elbow_horn')?'#ef5959':'#9faab6';line(p.p,p.q,BAT?'#5f4656':col,/shaft|hub/.test(n)?3.2:n.includes('pin_')?1.2:2.8);}
