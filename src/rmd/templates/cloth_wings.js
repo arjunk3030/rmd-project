@@ -1,30 +1,24 @@
-// Each moving segment carries both a rigid sheet and a rear-facing cloth fan.
-function drawHybridWings(frame, model, poly, line, mount=()=>{}) {
+// Each pattern follows its own spar, including the axial offset between the links.
+function drawWingPanels(frame, patterns, poly, line, cloth) {
  const parts=Object.fromEntries(frame.parts.map(part=>[part.name,part]));
- for(const side of ['R','L'])for(const outer of [false,true]){
-  const spar=parts[side+(outer?'/outer_spar':'/inner_spar')];
-  const {p,q}=spar;
-  const length=Math.hypot(q[1]-p[1],q[2]-p[2]),uy=(q[1]-p[1])/length,
-        uz=(q[2]-p[2])/length,sign=Math.sign(uy);
-  const at=(u,drop,dx)=>[p[0]+dx,p[1]+uy*u+sign*uz*drop,p[2]+uz*u-sign*uy*drop];
-  const offset=outer?model.rear_offset_mm:-model.front_offset_mm;
-  const rigid=(outer?model.outer_rigid_outline:model.rigid_outline).map(([u,v])=>at(u,v,offset));
-  const skin=rigid.map(([x,y,z])=>[x+Math.sign(offset)*model.rigid_thickness_mm,y,z]);
-  poly(rigid,'#202128');poly(skin,'#282930');
-  for(let i=0;i<rigid.length;i++){
-   const k=(i+1)%rigid.length;
-   poly([rigid[i],rigid[k],skin[k],skin[i]],'#494950');
-  }
-  const clothPoint=([u,v])=>at(u,outer?0:model.inner_cloth_drop_mm,offset+v);
-  poly((outer?model.cloth_outline:model.inner_cloth_outline).map(clothPoint),'#292a31');
-  for(const [a,b] of (outer?model.cloth_rods:model.inner_cloth_rods))
-   line(clothPoint(a),clothPoint(b),'#73747a',1.3);
-  const leading=outer?[[30,0],[30+model.leading_rod_mm,2]]:[[41,0],[83,0]];
-  line(...leading.map(clothPoint),'#767780',2);
-  for(const [u,v] of (outer?model.cloth_mounts:model.rigid_mounts)){
-   const a=at(u,v,Math.sign(offset)*1.85),b=at(u,v,offset);
-   line(a,b,'#72747e',3);
-   mount(a,b,spar.name);
+ for(const side of ['R','L'])for(const [i,name] of ['inner_spar','outer_spar'].entries()){
+  const {p,q}=parts[side+'/'+name], length=Math.hypot(q[1]-p[1],q[2]-p[2]);
+  const uy=(q[1]-p[1])/length,uz=(q[2]-p[2])/length,sign=Math.sign(uy);
+  const clothSpan=u=>u+(i===1?Math.max(0,u-105)*.24:0);
+  const at=([u,v])=>cloth ? [p[0]+v*1.08,p[1]+uy*clothSpan(u),p[2]+uz*clothSpan(u)] : [p[0]+Math.sign(p[0])*2.2,p[1]+uy*u+sign*uz*v,p[2]+uz*u-sign*uy*v];
+  const {outline,lines}=patterns[i], points=outline.map(at);
+  if(cloth){
+   poly(points,i?'#30313a':'#272830');
+   for(let j=0;j<points.length;j++)line(points[j],points[(j+1)%points.length],'#575863',.9);
+   for(const [a,b] of lines)line(at(a),at(b),'#6c6d76',1.25);
+  }else{
+   // 2 mm sheet preview. Each sheet is rigidly attached to its own link.
+   const back=points.map(([x,y,z])=>[x+Math.sign(x)*2,y,z]);
+   poly(points,'#22232a');poly(back,i?'#2c2d36':'#282a32');
+   for(let j=0;j<points.length;j++){
+    const k=(j+1)%points.length;
+    poly([points[j],points[k],back[k],back[j]],'#474953');
+   }
   }
  }
 }

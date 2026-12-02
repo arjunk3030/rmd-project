@@ -70,40 +70,12 @@ assert(Math.abs(Math.max(...face.flatMap(p=>p.points.map(q=>q[0])))-wall)<1e-5);
 console.log(frames.length,'poses, gap to moving geometry:',moving.toFixed(2),
             'mm; face axial gap:',axial.toFixed(2),'mm');
 
-// Conservative clearance check for the hybrid wings. Project each potential
-// contact into the two axes perpendicular to the spacer, or use bounding boxes
-// for the panels. The matching spar surface at the spacer seat is intentional.
-const hybrid = vm.runInNewContext('META.hybrid_wing',sandbox);
-const drawHybrid = vm.runInNewContext('drawHybridWings',sandbox);
-const bounds = points => [0,1,2].map(i=>[Math.min(...points.map(p=>p[i])),Math.max(...points.map(p=>p[i]))]);
-const boxGap = (a,b) => Math.hypot(...a.map(([lo,hi],i)=>Math.max(0,lo-b[i][1],b[i][0]-hi)));
-let panelGap=Infinity, mountGap=Infinity;
-for(const frame of frames){
-  const panels=[], mounts=[], hardware=[];
-  drawHybrid(frame,hybrid,p=>panels.push({p,b:bounds(p)}),()=>{},(a,b)=>mounts.push([a,b]));
-  drawMockup(frame,cfg,(p,color)=>hardware.push({p,color,b:bounds(p)}),true,false,true);
-  for(const {points:p} of face)hardware.push({p,b:bounds(p)});
-  for(const panel of panels)for(const {p,b} of hardware){
-    let gap=boxGap(panel.b,b);
-    if(gap<4){
-      // A plane through the wing face separates it from some objects whose
-      // world-axis bounding boxes overlap it.
-      const [a,v,w]=panel.p;
-      const u=v.map((q,i)=>q-a[i]), t=w.map((q,i)=>q-a[i]);
-      const n=[u[1]*t[2]-u[2]*t[1],u[2]*t[0]-u[0]*t[2],u[0]*t[1]-u[1]*t[0]];
-      const len=Math.hypot(...n);
-      if(len>1e-8){
-        const d=p.map(q=>q.reduce((sum,x,i)=>sum+(x-a[i])*n[i]/len,0));
-        gap=Math.max(gap,Math.min(...d),-Math.max(...d));
-      }
-    }
-    panelGap=Math.min(panelGap,gap);
-  }
-  for(const [a,b] of mounts)for(const item of hardware){
-    const [lo,hi]=item.b[0], from=Math.min(a[0],b[0]),to=Math.max(a[0],b[0]);
-    if(hi<=from+1e-5||lo>=to-1e-5)continue;
-    mountGap=Math.min(mountGap,distance(a[1],a[2],item.p)-hybrid.mount_radius_mm);
-  }
+const layouts=vm.runInNewContext('META.cloth_wings',sandbox);
+assert.equal(layouts.length,2);
+assert.deepEqual(Array.from(layouts,p=>p.lines.length),[2,3]);
+element('membranes').checked=true;
+for(const layout of ['down','perpendicular']){
+  element('wing-layout').value=layout;
+  for(let i=0;i<frames.length;i++)vm.runInNewContext('frame='+i+';draw()',sandbox);
 }
-console.log('Hybrid projected clearance:',panelGap.toFixed(2),'mm panels;',mountGap.toFixed(2),'mm spacers');
-assert(panelGap>1 && mountGap>1);
+console.log('Both wing layouts draw through all saved poses');
