@@ -5,7 +5,6 @@ import math
 import numpy as np
 from .config import CONFIG_DIR, OUTPUT_DIR
 from .build_viewer import write_viewer
-from .assembly import gear_outline
 
 
 def build():
@@ -23,7 +22,7 @@ def build():
     wall_center = (wall_gap + wall_thickness) / 2
     cfg.update(two_wings=True, split_face=True, support_planes_x_mm=[-wall_center, wall_center])
     cfg['l_link_reference'] = json.loads((CONFIG_DIR / 'presentation/l_link_reference.json').read_text())
-    cfg['gear_stack'] = {'wing_teeth':25, 'motor_teeth':16,
+    cfg['gear_stack'] = {'wing_teeth':25, 'motor_teeth':25,
                          'module_mm':2.54, 'gear_width_mm':cfg['gear_face_width_mm'], 'motor_size_mm':[24,20,20]}
     # Register both complete wings to the four existing support holes.
     planes = {'crank1':-20, 'coupler1':-40, 'rocker1':-34, 'inner_spar':-34,
@@ -48,25 +47,21 @@ def build():
                      rib_variants={'tapered':{}, 'rectangular':{}}, rigid_faces=[])
         p = {part['name']:part for part in frame['parts']}
         right = p['R/crank1']['p']; left = p['L/crank1']['p']; z = right[2]
-        # Assumed 20 mm-high motor on a 1 mm saddle above the rear wall.
-        # Its projecting shaft enters the inter-wall space above both top edges.
-        rise = printed['wall']['height'] - printed['wall']['input_height'] + 11
-        pitch_distance = (25+16)*2.54/2
-        motor = [0, right[1]-math.sqrt(pitch_distance**2-rise**2), z+rise]
+        # Center the equal-size motor gear over the right input shaft.
+        motor = [0, right[1], z+66]
         def mesh(phase, za, zb, a, b):
             beta=math.atan2(b[2]-a[2],b[1]-a[1])
             return beta+math.pi-math.pi/zb-(za/zb)*(phase-beta)
         angle=math.radians(frame['theta_deg'])
         op=[0,right[1],right[2]]; ol=[0,left[1],left[2]]
-        pl=mesh(angle,25,25,op,ol); pm=mesh(angle,25,16,op,motor)
+        pl=mesh(angle,25,25,op,ol); pm=mesh(angle,25,25,op,motor)
         frame['gears']=[{'name':name,'center':center,'phase':phase,'mirror':1,'profile':profile,'face_width_mm':cfg['gear_face_width_mm']}
                         for name,center,phase,profile in [('R/wing_gear',op,angle,'printed25'),
-                        ('L/wing_gear',ol,pl,'printed25'),('motor_pinion',motor,pm,'mockup16')]]
+                        ('L/wing_gear',ol,pl,'printed25'),('motor_pinion',motor,pm,'printed25')]]
     meta.update(name='Two-wing split-face mockup', mockup=True, split_mockup=True,
                 mockup_bridge=False, mockup_settings=cfg, description='', files_folder='working_mockup/',
                 scene_radius=250, view_center_y=0, boxes=[], plates=[], covers=[], scale_reference=False)
     meta['gear_profiles']['printed25'] = printed['wing_gear_outline']
-    meta['gear_profiles']['mockup16'] = gear_outline(0,gear={'module_mm':2.54,'teeth':16,'pressure_angle_deg':20,'tooth_thinning_mm':0.2}).tolist()
     motor_center=frames[0]['gears'][-1]['center']
     # Rear-wall saddle extends under the motor, pinion is between the walls.
     meta['boxes']=[{'name':'motor_placeholder','center':[wall_center+8,motor_center[1],motor_center[2]],'size':[24,20,20]}]
@@ -99,7 +94,7 @@ def build():
             'Inner link':'Cropped S–B–E shoulder L, 3.7 mm thick', 'Wing gears':'25 teeth · approx. 68.4 mm OD',
             'Gear to ground':'3.5 mm nominal with walls on level ground',
             'Gear / shaft':'Gear tips overlap the modeled continuous Ø6 mm shoulder shaft by up to 2.2 mm', 'Upper hole to edge':'1.46 mm',
-            'Motor':'Zip-tied above rear wall · motor and pinion dimensions illustrative',
+            'Motor':'Zip-tied above rear wall · matching 25-tooth gear · mount height illustrative',
             'Face':'Three glue-on posts · two upper and one lower · 39 mm projection'}
     write_viewer(frames, meta, dims, audit, OUTPUT_DIR / 'working_mockup_3d.html')
     out = OUTPUT_DIR / 'working_mockup'
@@ -118,7 +113,7 @@ The bottom of the wall sits about 3.5 mm below the gear tips.
 
 The motor is illustrated on a saddle over the rear wall with two external ties.
 Its shaft passes over the top edge. The saddle, ties, 24 × 20 × 20 mm motor
-and 16-tooth pinion are illustrative. The gear tips sweep 34.2 mm from the input axis. The nearest surface of the
+is illustrative. The motor uses a matching 25-tooth gear. The gear tips sweep 34.2 mm from the input axis. The nearest surface of the
 modeled continuous 6 mm shoulder shaft is only 32 mm from that same axis.
 That is about 2.2 mm interference if the shaft crosses the gear plane. Check
 the actual axial shaft arrangement and gear mesh before powering the mechanism.

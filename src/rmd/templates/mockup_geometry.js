@@ -177,13 +177,14 @@ function drawMockup(fr,cfg,poly,hardware,highlight=false,structure=true){
    const y=motor[1],axial=rear+8;
    const block=(x,y,z,hx,hy,hz,color)=>boxAt([x,y,z],[1,0],[0,1],[hx,hy,hz],color);
    // Clip saddle registering over the rear wall. Ties wrap the motor and shelf on either side of the wall.
-   block(axial,y,top+.5,13,11,0.5,'#84949d');
+   const shelf=motor[2]-10, rise=shelf-top;
+   block(axial,y,top+rise/2,13,11,rise/2,'#84949d');
    for(const sign of [-1,1])block(rear+sign*(wall.thickness/2+.45),y,top-2,.45,10,2,'#728695');
    for(const x of [rear-3.7,rear+16]){
-    block(x,y,top+21.4,.8,10.8,.4,'#232830');
+    block(x,y,shelf+20.4,.8,10.8,.4,'#232830');
     block(x,y,top-.4,.8,11.6,.4,'#232830');
-    for(const sign of [-1,1])block(x,y+sign*11.2,top+10.5,.8,.4,11.3,'#232830');
-    block(x,y+9,top+22,.95,1.8,.6,'#3d4850');
+    for(const sign of [-1,1])block(x,y,(top+shelf+20)/2,.8,.4,(rise+21)/2,'#232830');
+    block(x,y+9,shelf+21,.95,1.8,.6,'#3d4850');
    }
    if(hardware)cylBetween([0,y,motor[2]],[axial-12,y,motor[2]],3,'#acb6c0');
    return;

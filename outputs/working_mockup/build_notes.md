@@ -9,7 +9,7 @@ The bottom of the wall sits about 3.5 mm below the gear tips.
 
 The motor is illustrated on a saddle over the rear wall with two external ties.
 Its shaft passes over the top edge. The saddle, ties, 24 × 20 × 20 mm motor
-and 16-tooth pinion are illustrative. The gear tips sweep 34.2 mm from the input axis. The nearest surface of the
+is illustrative. The motor uses a matching 25-tooth gear. The gear tips sweep 34.2 mm from the input axis. The nearest surface of the
 modeled continuous 6 mm shoulder shaft is only 32 mm from that same axis.
 That is about 2.2 mm interference if the shaft crosses the gear plane. Check
 the actual axial shaft arrangement and gear mesh before powering the mechanism.
