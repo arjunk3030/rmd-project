@@ -10,7 +10,7 @@ to these values until the CAD assembly and hardware have been checked.
 | O input | 73.7 | Two fixed crank hubs | Gear hub locking, motor/gear drive and end retention. |
 | A | 35.7 | Two schematic thin rings | About 16.3 between link faces; bearing protrusion and race spacers unresolved. |
 | B | 21.7 | Two schematic thin rings | About 2.3 between link faces; bearing protrusion and race spacers unresolved. |
-| S | 59.2 | Two schematic thin rings | Supports and shoulder piece must be located, and fixed/rotating bearing races resolved. |
+| S | 61.2 | Two schematic thin rings | Supports and shoulder piece must be located, and fixed/rotating bearing races resolved. |
 | D | 35.7 | Two schematic thin rings | About 16.3 between link faces; bearing protrusion and race spacers unresolved. |
 | E elbow | 88.7 | One 20 OD × 8 wide collar, one schematic thin ring | 64.3 between link faces; needs a supported carrier and separately designed race spacers. |
 | Q | 21.7 | Two schematic thin rings | About 2.3 between link faces; bearing protrusion and race spacers unresolved. |

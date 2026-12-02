@@ -22,11 +22,13 @@ def write_viewer(frames,meta,dimensions,audit,path,*,generate_related=True):
         renderer = (Path(__file__).parent/'templates/mounted_face.js').read_text()
         html = html.replace('/* MOUNTED_FACE */', renderer)
         html = html.replace('>bat cover</label>', '>face &amp; standoffs</label>')
-        html = html.replace('<div id="status">', '<p><a href="bat_face/bat_face_112pct_15mm_mounted.stl" download>Mounted face STL</a> · <a href="bat_face/bat_standoff_39mm.stl" download>Standoff STL (print two)</a></p><div id="status">')
+        html = html.replace('<div id="status">', '<p><a href="bat_face/bat_face_112pct_15mm_mounted.stl" download>Mounted face STL</a> · <a href="bat_face/bat_standoff_39mm.stl" download>Standoff STL (print three)</a></p><div id="status">')
     if meta.get('mockup'):
         start=html.index('<h2>How to read it</h2>');end=html.index('<h2>Dimensions / limits</h2>',start)
         settings=meta.get('mockup_settings',{})
         wing='separate strips · rigid connections required' if settings.get('separate_strips') else 'rigid inner-wing frame &amp; outer spar' if settings.get('frame_wing') else 'inner-wing triangle &amp; outer spar'
+        if settings.get('printed_wall'):
+            wing='cropped L shoulder link &amp; outer spar'
         note=('<div>Concept only: rigid connectors, bearings and strip clearances are not designed or validated. Strip offsets are illustrative.</div>' if settings.get('separate_strips') else '<div>Frame members are rigidly connected; they are not separate pivots. Clearance and strength are unverified.</div>' if settings.get('frame_wing') else '')
         collision='' if meta.get('split_mockup') else '<div style="color:#ff4f58">'+('Red · bridge intersects blue elbow coupler and D screw' if meta.get('mockup_bridge') else 'Red · A–B coupler (intersects gray D screw)')+'</div>'
         html=html[:start]+'<h2>Legend</h2><div style="color:#ffe23b">Yellow · '+wing+'</div><div style="color:#438bff">Blue · printed linkage</div>'+collision+note+html[end:]

@@ -4,7 +4,7 @@
 def write_schedule(cfg, planes, path):
     t = float(cfg['plate_thickness_mm'])
     wall_gap = float(cfg['wall_inner_gap_mm'])
-    wall_thickness = 4.0
+    wall_thickness = cfg.get('printed_wall', {}).get('thickness', 4.0)
     wall_outer = wall_gap / 2 + wall_thickness
     crank_inner = abs(planes['crank1']) - t / 2
     face_gap = lambda a, b: abs(planes[a] - planes[b]) - t
@@ -103,5 +103,5 @@ washers or fasteners when the gap changes. Recheck them and full-cycle clearance
 
 Checks use nominal face positions only, not actual STL geometry, bearing fits,
 pin grooves, motor mounts, gear hubs, tolerance, deflection or collision checks.
-The current uploaded triangle's pivot positions do not match the design.
+The shoulder link uses the cropped L outline in the printed-wall mockup.
 ''')

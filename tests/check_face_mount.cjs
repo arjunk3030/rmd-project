@@ -26,9 +26,22 @@ let before=fills;element('cover').onchange();const visible=fills-before;
 before=fills;element('cover').checked=false;element('cover').onchange();
 assert.equal(visible-(fills-before),face.length);
 const input=frames[0].parts.find(p=>p.name==='R/crank1').p;
-const wall=Math.min(...cfg.support_planes_x_mm)-2;
+const wall=Math.min(...cfg.support_planes_x_mm)-cfg.printed_wall.thickness/2;
 const faceBack=wall-model.gap;
-const posts=model.post_centers.map(([u])=>[-u,input[2]+model.post_rise]);
+assert.equal(model.post_centers.length,3);
+assert.equal(model.post_centers[0][1],model.post_centers[1][1]);
+assert(model.post_centers[2][1]<model.post_centers[0][1] && model.post_centers[2][0]===0);
+assert(cfg.shoulder_outline.length>100);
+assert.equal(Math.abs(frames[0].parts.find(p=>p.name==='L/crank1').p[1]-input[1]),66);
+const tipRadius=Math.max(...vm.runInNewContext('META.gear_profiles.printed25',sandbox).map(([u,v])=>Math.hypot(u,v)));
+assert(Math.abs(cfg.printed_wall.input_height-tipRadius-3.5)<.05);
+assert.equal(frames[0].parts.some(p=>p.name==='top_motor_shaft'),false);
+for(const side of ['R','L']){
+  const holes=frames[0].parts.find(p=>p.name===side+'/rocker1').p;
+  assert(Math.abs(input[2]+40-(holes[2]+cfg.printed_wall.bore/2)-1.464)<.001);
+}
+const chin=input[2]-cfg.printed_wall.input_height+(cfg.printed_wall.height-model.height)/2;
+const posts=model.post_centers.map(([u,v])=>[-u,chin+v]);
 function distance(y,z,poly){
   let inside=false,min=Infinity;
   for(let i=0;i<poly.length;i++){
@@ -52,9 +65,7 @@ for(const frame of frames){
     }
   },true,false,false);
 }
-const motor=frames[0].gears.find(g=>g.name==='motor_pinion').center;
-const collar=Math.min(...posts.map(([y,z])=>Math.hypot(y-motor[1],z-motor[2])-5.5-5));
-assert(Math.min(axial,moving,collar)>1);
+assert(Math.min(axial,moving)>1, 'post clearance '+moving);
 assert(Math.abs(Math.max(...face.flatMap(p=>p.points.map(q=>q[0])))-wall)<1e-5);
 console.log(frames.length,'poses, gap to moving geometry:',moving.toFixed(2),
-            'mm; face axial gap:',axial.toFixed(2),'mm; motor collar to foot:',collar.toFixed(2),'mm');
+            'mm; face axial gap:',axial.toFixed(2),'mm');

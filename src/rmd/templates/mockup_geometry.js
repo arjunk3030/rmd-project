@@ -86,7 +86,16 @@ function drawMockup(fr,cfg,poly,hardware,highlight=false,structure=true){
    // No clamp hubs here: the 20 x 10 mm hub does not fit this concept's axial gaps (see build notes).
    if(structure&&!cfg.two_wings)ring([21.5,O[1],O[2]],7,0,5,'#687687',16);
   }else{prism([O,A,D],t,'#438bff',[[...O,cfg.bearing_bore_mm/2],A,D]);clampHub([O[0]+t/2+(cfg.clamp_hub_length_mm||10)/2,O[1],O[2]],[O[0],A[1]+D[1]-O[1],A[2]+D[2]-O[2]],'#438bff');}
-  if(cfg.separate_strips){
+  if(cfg.shoulder_outline){
+   // The saved L has S=(0,0), E=(125,0) and B below that baseline.
+   const uy=(E[1]-S[1])/125,uz=(E[2]-S[2])/125;
+   const handed=-Math.sign(uy*(B[2]-S[2])-uz*(B[1]-S[1]));
+   const points=cfg.shoulder_outline.map(([u,v])=>[S[0],S[1]+uy*u-handed*uz*v,S[2]+uz*u+handed*uy*v]);
+   const holes=[S,B,E].map(p=>Array.from({length:64},(_,i)=>{
+    const a=i*Math.PI/32;return [S[0],p[1]+4.995*Math.cos(a),p[2]+4.995*Math.sin(a)];
+   }));
+   prism(points,3.7,'#ffe23b',[],holes);
+  }else if(cfg.separate_strips){
    // Separate strips are offset for visibility; their rigid connectors are not designed yet.
    const at=(p,x)=>[x,p[1],p[2]];
    bar(S,E,'#ffe23b',[S,E]);
@@ -155,6 +164,30 @@ function drawMockup(fr,cfg,poly,hardware,highlight=false,structure=true){
  }
  if(cfg.two_wings&&structure){
   const get=(s,n)=>parts[s+'/'+n].p,rs=get('R','rocker1'),ls=get('L','rocker1'),ro=get('R','crank1'),lo=get('L','crank1');
+  if(cfg.printed_wall){
+   const wall=cfg.printed_wall, bottom=ro[2]-wall.input_height, top=bottom+wall.height, half=wall.width/2;
+   for(const x of cfg.support_planes_x_mm){
+    const pivots=[rs,ls,ro,lo], holes=pivots.map(p=>Array.from({length:64},(_,i)=>{
+     const a=i*Math.PI/32;return [x,p[1]+wall.bore/2*Math.cos(a),p[2]+wall.bore/2*Math.sin(a)];
+    }));
+    prism([[x,-half,bottom],[x,half,bottom],[x,half,top],[x,-half,top]],wall.thickness,'#536a7c',[],holes);
+    if(hardware)for(const p of pivots)ring([x,p[1],p[2]],5,3,3,'#aebdca');
+   }
+   const rear=Math.max(...cfg.support_planes_x_mm),motor=fr.gears.find(g=>g.name==='motor_pinion').center;
+   const y=motor[1],axial=rear+8;
+   const block=(x,y,z,hx,hy,hz,color)=>boxAt([x,y,z],[1,0],[0,1],[hx,hy,hz],color);
+   // Clip saddle registering over the rear wall. Ties wrap the motor and shelf on either side of the wall.
+   block(axial,y,top+.5,13,11,0.5,'#84949d');
+   for(const sign of [-1,1])block(rear+sign*(wall.thickness/2+.45),y,top-2,.45,10,2,'#728695');
+   for(const x of [rear-3.7,rear+16]){
+    block(x,y,top+21.4,.8,10.8,.4,'#232830');
+    block(x,y,top-.4,.8,11.6,.4,'#232830');
+    for(const sign of [-1,1])block(x,y+sign*11.2,top+10.5,.8,.4,11.3,'#232830');
+    block(x,y+9,top+22,.95,1.8,.6,'#3d4850');
+   }
+   if(hardware)cylBetween([0,y,motor[2]],[axial-12,y,motor[2]],3,'#acb6c0');
+   return;
+  }
   const extra=cfg.gear_stack?fr.gears.filter(g=>g.name.endsWith('idler')||g.name==='motor_pinion').map(g=>g.center):[];
   const pts=[rs,ls,ro,lo,...extra],ys=pts.map(p=>p[1]),zs=pts.map(p=>p[2]),y0=Math.min(...ys)-15,y1=Math.max(...ys)+15,z0=Math.min(...zs)-15,z1=Math.max(...zs)+15;
   for(const x of cfg.support_planes_x_mm){const holes=pts.map(p=>[x,p[1],p[2]]);prism([[x,y0,z0],[x,y1,z0],[x,y1,z1],[x,y0,z1]],4,'#536a7c',holes);for(const p of holes)ring(p,5,3,3,'#aebdca');}

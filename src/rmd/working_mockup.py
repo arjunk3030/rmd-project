@@ -13,19 +13,24 @@ def build():
     match = re.search(r'const DATA=(.*),META=(.*),DIMS=(.*),AUDIT=(.*);\n', source)
     frames, meta, _, audit = map(json.loads, match.groups())
     cfg = json.loads((CONFIG_DIR / 'presentation/mockup.json').read_text())
-    wall_thickness = 4.0
+    printed = json.loads((CONFIG_DIR/'presentation/printed_mockup.json').read_text())
+    cfg['printed_wall'] = printed['wall']
+    cfg['shoulder_outline'] = printed['shoulder_outline']
+    wall_thickness = printed['wall']['thickness']
     wall_gap = cfg['wall_inner_gap_mm']
     if wall_gap <= 0:
         raise ValueError('wall_inner_gap_mm must be positive')
     wall_center = (wall_gap + wall_thickness) / 2
     cfg.update(two_wings=True, split_face=True, support_planes_x_mm=[-wall_center, wall_center])
     cfg['l_link_reference'] = json.loads((CONFIG_DIR / 'presentation/l_link_reference.json').read_text())
-    cfg['gear_stack'] = {'wing_teeth':56, 'motor_teeth':16,
-                         'module_mm':1, 'gear_width_mm':cfg['gear_face_width_mm'], 'motor_size_mm':[24,20,20]}
-    # Narrow the two wing input axes to 56 mm for direct wing-gear meshing.
+    cfg['gear_stack'] = {'wing_teeth':25, 'motor_teeth':16,
+                         'module_mm':2.54, 'gear_width_mm':cfg['gear_face_width_mm'], 'motor_size_mm':[24,20,20]}
+    # Register both complete wings to the four existing support holes.
     planes = {'crank1':-20, 'coupler1':-40, 'rocker1':-34, 'inner_spar':-34,
               'crank2_direct':20, 'rod2_direct':40, 'elbow_horn':34, 'outer_spar':34}
     for frame in frames:
+        # The prior viewer carries a separate through-wall motor shaft.
+        frame['parts'] = [part for part in frame['parts'] if part['name'] != 'top_motor_shaft']
         for part in frame['parts']:
             side, _, name = part['name'].partition('/')
             if side not in ('R', 'L'):
@@ -34,7 +39,7 @@ def build():
                 # The supplied L has a 150 mm wingtip arm; the frozen design uses 187.5 mm.
                 for axis in (1, 2):
                     part['q'][axis] = part['p'][axis] + (part['q'][axis] - part['p'][axis]) * (150 / 187.5)
-            shift = 11 if side == 'R' else -11
+            shift = 16 if side == 'R' else -16
             for end in ('p', 'q'):
                 part[end][1] += shift
                 if name in planes:
@@ -43,26 +48,28 @@ def build():
                      rib_variants={'tapered':{}, 'rectangular':{}}, rigid_faces=[])
         p = {part['name']:part for part in frame['parts']}
         right = p['R/crank1']['p']; left = p['L/crank1']['p']; z = right[2]
-        # Motor pinion above and inboard of the right wing gear.
-        beta = math.radians(120)
-        motor = [0, right[1]+36*math.cos(beta), z+36*math.sin(beta)]
+        # Assumed 20 mm-high motor on a 1 mm saddle above the rear wall.
+        # Its projecting shaft enters the inter-wall space above both top edges.
+        rise = printed['wall']['height'] - printed['wall']['input_height'] + 11
+        pitch_distance = (25+16)*2.54/2
+        motor = [0, right[1]-math.sqrt(pitch_distance**2-rise**2), z+rise]
         def mesh(phase, za, zb, a, b):
             beta=math.atan2(b[2]-a[2],b[1]-a[1])
             return beta+math.pi-math.pi/zb-(za/zb)*(phase-beta)
         angle=math.radians(frame['theta_deg'])
         op=[0,right[1],right[2]]; ol=[0,left[1],left[2]]
-        pl=mesh(angle,56,56,op,ol); pm=mesh(angle,56,16,op,motor)
+        pl=mesh(angle,25,25,op,ol); pm=mesh(angle,25,16,op,motor)
         frame['gears']=[{'name':name,'center':center,'phase':phase,'mirror':1,'profile':profile,'face_width_mm':cfg['gear_face_width_mm']}
-                        for name,center,phase,profile in [('R/wing_gear',op,angle,'mockup56'),
-                        ('L/wing_gear',ol,pl,'mockup56'),('motor_pinion',motor,pm,'mockup16')]]
+                        for name,center,phase,profile in [('R/wing_gear',op,angle,'printed25'),
+                        ('L/wing_gear',ol,pl,'printed25'),('motor_pinion',motor,pm,'mockup16')]]
     meta.update(name='Two-wing split-face mockup', mockup=True, split_mockup=True,
                 mockup_bridge=False, mockup_settings=cfg, description='', files_folder='working_mockup/',
                 scene_radius=250, view_center_y=0, boxes=[], plates=[], covers=[], scale_reference=False)
-    for teeth in (16,56):
-        meta['gear_profiles'][f'mockup{teeth}']=gear_outline(0,gear={'module_mm':1,'teeth':teeth,'pressure_angle_deg':20,'tooth_thinning_mm':0.2}).tolist()
+    meta['gear_profiles']['printed25'] = printed['wing_gear_outline']
+    meta['gear_profiles']['mockup16'] = gear_outline(0,gear={'module_mm':2.54,'teeth':16,'pressure_angle_deg':20,'tooth_thinning_mm':0.2}).tolist()
     motor_center=frames[0]['gears'][-1]['center']
-    # The motor body is stood off beyond the outer rod plane to clear the crank.
-    meta['boxes']=[{'name':'motor_placeholder','center':[57,motor_center[1],motor_center[2]],'size':[24,20,20]}]
+    # Rear-wall saddle extends under the motor, pinion is between the walls.
+    meta['boxes']=[{'name':'motor_placeholder','center':[wall_center+8,motor_center[1],motor_center[2]],'size':[24,20,20]}]
     # Conservative sampled screen: 6 mm pivot shafts against unrelated 18 mm blue bars.
     collisions={}
     for frame in frames:
@@ -88,70 +95,38 @@ def build():
     report={'scope':'Sampled 6 mm shaft vs 18 mm blue-bar centerline envelopes only; no triangle, L, collars, supports, gears, motor or continuous-motion collision audit.',
             'samples':len(frames),'status':'FAIL' if collisions else 'NO CONFLICTS IN LIMITED SCREEN',
             'conflicts':list(collisions.values()),'build_ready':False}
-    dims = {'Linkage':'1.25× saved pivots; triangle STL differs', 'L STL':'150 mm arm as supplied (target 187.5 mm)', 'Shaft diameter':'6 mm throughout',
-            'Input shaft spacing':'56 mm (concept)', 'Input shaft length':'73.7 mm (illustrative)', 'Gear face width':f"{cfg['gear_face_width_mm']:g} mm",
-            'Collars':'Two: 20 mm OD × 6 mm bore × 8 mm wide', 'Drive':'16T motor pinion and two 56T wing gears',
-            'Drive status':'Concept; motor, fasteners and full clearance unverified'}
+    dims = {'Wall':'142.7 × 77.7 × 3 mm · four Ø9.99 mm holes', 'Input spacing':'66 mm',
+            'Inner link':'Cropped S–B–E shoulder L, 3.7 mm thick', 'Wing gears':'25 teeth · approx. 68.4 mm OD',
+            'Gear to ground':'3.5 mm nominal with walls on level ground',
+            'Gear / shaft':'Gear tips overlap the modeled continuous Ø6 mm shoulder shaft by up to 2.2 mm', 'Upper hole to edge':'1.46 mm',
+            'Motor':'Zip-tied above rear wall · motor and pinion dimensions illustrative',
+            'Face':'Three glue-on posts · two upper and one lower · 39 mm projection'}
     write_viewer(frames, meta, dims, audit, OUTPUT_DIR / 'working_mockup_3d.html')
     out = OUTPUT_DIR / 'working_mockup'
     out.mkdir(exist_ok=True)
     (out / 'shaft_bar_screen.json').write_text(json.dumps(report,indent=2)+'\n')
     from .spacer_schedule import write_schedule
     write_schedule(cfg, planes, out / 'spacers.md')
-    (out / 'build_notes.md').write_text('''# Two-wing split-face mockup concept
+    (out / 'build_notes.md').write_text("""# Printed-wall two-wing mockup
 
-The 1.25-scale saved pivot motion is unchanged; the animated outer arm is 150 mm
-to match L Linkage (5).stl, not the 187.5 mm design target. The supplied triangle
-STL has different pivot spacings and is NOT represented: its three distances are
-approximately 34.36, 116.91 and 133.32 mm, versus the 1.25× triangle's 30.97,
-116.59 and 125.00 mm. Both wings have separate O shafts;
-their centers are 56 mm apart to allow the wing gears to mesh directly.
-Two 20 mm OD × 10 mm clamp hubs are shown per wing. Axial planes in mm:
-shoulder coupler −40, triangle −34, shoulder crank −20, supports ±9.5,
-elbow crank +20, outer L +34, elbow coupler +40. All pivot shafts are shown as
-6 mm diameter. E has a nominal 20 mm OD × 8 mm collar on its triangle side; the other
-end and the A, B, D, Q and S joints have schematic 1 mm retaining rings, not
-selected parts. The input crank hubs retain the O shaft in the illustration.
-Approximate drawing lengths per wing: O 73.7, A 35.7, B 21.7, S 59.2,
-D 35.7, E 88.7, Q 21.7 mm. These are visualization envelopes, not cut lengths.
-Each link is 3.7 mm thick. The A and D joint part faces are 16.3 mm apart,
-and B and Q faces are 2.3 mm apart; these joints need actual inner-race spacers.
-The E parts are 64.3 mm apart, so the long shaft needs a supported carrier or
-revised packaging. The 10 mm long crank hubs end only 0.3 mm from the adjacent
-triangle/L planes; tolerances, clamp ears and hardware make that a serious
-assembly concern. Sleeves, washers, collars and support of these stacks have
-not been designed in CAD. The simplified shaft/bar check is in
-shaft_bar_screen.json and does not include those features.
+The 142.7 × 77.7 × 3 mm walls use the four original 9.99 mm bores.
+Inputs are 66 mm apart and 37.7 mm above the base. Each shoulder is
+10 mm outward and 33.541 mm higher, leaving 1.464 mm above its hole.
+Both inner links follow replacement_triangle_L_opposite_125_percent.stl.
+The wing gear profile follows batgearsL.STL (25 teeth, approximately 68.4 mm OD).
+The bottom of the wall sits about 3.5 mm below the gear tips.
 
-This is NOT clearance-validated or fabrication-ready. In particular, the chosen
-20 mm hubs, ears, clamp screws, enlarged links, supports, collars, shafts and
-motor have not had a full moving-solid collision, retention or load check.
-The L is drawn from the supplied L Linkage (5).stl face outline; its E–Q pivot
-spacing already matches the 1.25× design and E–T is 150 mm in the file. No
-stretching is applied to the L outline or bearing holes.
-The clamp is a simplified representation of the supplied coupler STL, not its
-exact mesh. The STL appears to use meters while the L file uses millimeters.
-An illustrative 16T motor pinion drives a 56T wing gear that meshes directly
-with the other 56T wing gear. At module 1, the 56 mm O–O pitch layout reverses
-the wing shafts; motor to wing ratio is 56:16 = 3.5:1. Teeth are illustrative profiles.
-The nominal 29 mm gear tip radius leaves 3 mm from the 6 mm shoulder shaft,
-because O–S is 35 mm. Actual teeth, tolerances and
-shaft hardware need a full clearance check. Gear backlash, printing accuracy,
-gears' attachment, idler loading, motor mount, motor
-shaft extension, support holes and all moving-solid clearances are unverified.
-The motor is a 24 × 20 × 20 mm placeholder, not a selected gearmotor. Its body
-starts at x=45 mm on a long motor-shaft extension; the required standoff bracket,
-shaft support and coupling are not designed. Two
-20 mm OD × 8 mm collars are at the E pivots. The
-previous placement of the larger elbow collar on the opposite end intersected
-the elbow coupler and was not retained. Full assembly remains unverified.
-Shaft collars must be selected with a 6 mm bore and dimensioned with actual
-hardware and retention. The 88.7 mm E shaft is an unsupported-length concern.
-''')
-    with (out / 'build_notes.md').open('a') as notes:
-        notes.write(f"\nGear width is {cfg['gear_face_width_mm']:.2f} mm and the wall inside gap is {wall_gap:.2f} mm. "
-                    f"With gears centered, nominal gear-face to wall-face gap is {(wall_gap-cfg['gear_face_width_mm'])/2:.2f} mm per side. "
-                    "This is not a spacer length or proof that gear hubs, shaft stops and bearing races fit.\n")
+The motor is illustrated on a saddle over the rear wall with two external ties.
+Its shaft passes over the top edge. The saddle, ties, 24 × 20 × 20 mm motor
+and 16-tooth pinion are illustrative. The gear tips sweep 34.2 mm from the input axis. The nearest surface of the
+modeled continuous 6 mm shoulder shaft is only 32 mm from that same axis.
+That is about 2.2 mm interference if the shaft crosses the gear plane. Check
+the actual axial shaft arrangement and gear mesh before powering the mechanism.
+
+Use three identical 39 mm standoffs for the 112% face and 15 mm eyes.
+Each 5 mm tip locates in a blind 1.8 mm recess. Center the face on the
+wall, dry-fit the feet, and cycle the real hardware before gluing.
+""")
     (out / 'shaft_schedule.md').write_text('''# Preliminary shaft and spacer schedule
 
 All lengths below describe the current visual envelope in mm, not approved cut
@@ -164,7 +139,7 @@ to these values until the CAD assembly and hardware have been checked.
 | O input | 73.7 | Two fixed crank hubs | Gear hub locking, motor/gear drive and end retention. |
 | A | 35.7 | Two schematic thin rings | About 16.3 between link faces; bearing protrusion and race spacers unresolved. |
 | B | 21.7 | Two schematic thin rings | About 2.3 between link faces; bearing protrusion and race spacers unresolved. |
-| S | 59.2 | Two schematic thin rings | Supports and shoulder piece must be located, and fixed/rotating bearing races resolved. |
+| S | 61.2 | Two schematic thin rings | Supports and shoulder piece must be located, and fixed/rotating bearing races resolved. |
 | D | 35.7 | Two schematic thin rings | About 16.3 between link faces; bearing protrusion and race spacers unresolved. |
 | E elbow | 88.7 | One 20 OD × 8 wide collar, one schematic thin ring | 64.3 between link faces; needs a supported carrier and separately designed race spacers. |
 | Q | 21.7 | Two schematic thin rings | About 2.3 between link faces; bearing protrusion and race spacers unresolved. |

@@ -1,4 +1,4 @@
-"""Build the registered face, two-copy post and lightweight mesh for the mockup.
+"""Build the registered face, three-copy post and lightweight mesh for the mockup.
 
 Input: python3 scripts/final_bat_face.py --larger-googly
 """
@@ -15,7 +15,7 @@ from scipy.sparse.csgraph import connected_components
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'outputs/bat_face'
 RECORD = np.dtype([('normal', '<f4', 3), ('xyz', '<f4', (3,3)), ('attr', '<u2')])
-centers = np.array([[-6.5, 46.5], [6.5, 46.5]])
+centers = np.array([[-6.5, 46.5], [6.5, 46.5], [0, 13]])
 depth = 1.8
 gap = 39
 # (height above wall, radius), including a flat registration shoulder and glue allowance.
@@ -119,7 +119,7 @@ top=np.column_stack((xy,front_vertices[tree.query(xy)[1],2]))
 idx=Delaunay(xy).simplices
 idx=idx[interior(xy[idx].mean(axis=1),border)]
 settings=dict(vertices=top.round(2).tolist(),facets=idx.tolist(),border=len(border),
-              post_centers=centers.tolist(),post_profile=profile,gap=gap,post_rise=20,
+              post_centers=centers.tolist(),post_profile=profile,gap=gap,
               height=round(float(base[:,:,1].max()),4),
               eyes=[[-11.48,35.896,12.096],[11.48,35.896,12.096]])
 (ROOT/'config/presentation/mounted_face.json').write_text(json.dumps(settings,separators=(',',':'))+'\n')
