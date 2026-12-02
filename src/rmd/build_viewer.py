@@ -42,7 +42,7 @@ def write_viewer(frames,meta,dimensions,audit,path,*,generate_related=True):
                         points.append([(1-t)**2*a+2*t*(1-t)*cx+t*t*x,
                                        (1-t)**2*b+2*t*(1-t)*cy+t*t*y])
             lines = [[[float(a),float(b)],[float(c),float(d)]] for a,b,c,d in
-                     re.findall(r'M(\d+) (\d+)L(\d+) (\d+)', ribs.get('d'))]
+                     re.findall(r'M(\d+) (\d+)\s*L(\d+) (\d+)', ribs.get('d'))]
             meta['cloth_wings'].append(dict(outline=points,lines=lines))
         html = html.replace('/* CLOTH_WINGS */', (Path(__file__).parent/'templates/cloth_wings.js').read_text())
         html = html.replace('>panels</label>', '>cloth wings &amp; rods</label>')
