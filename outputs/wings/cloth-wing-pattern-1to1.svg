@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="190mm" height="250mm" viewBox="0 0 190 250">
  <rect width="190" height="250" fill="#fff"/>
  <g font-family="sans-serif" fill="#222" font-size="3.4">
-  <text x="10" y="9" font-size="5.4" font-weight="bold">Bat wing · cloth pattern</text>
+  <text x="10" y="9" font-size="5.4" font-weight="bold">Bat wing · full-size pattern</text>
   <text x="10" y="16">Print at 100%. Trace both pieces twice, flipping for the opposite wing.</text>
   <path d="M126 25h50 m-50 -2v4 m50 -4v4" stroke="#222" stroke-width=".35"/>
   <text x="135" y="32">50 mm check</text>
@@ -23,8 +23,8 @@
    <text x="-4" y="-4">Elbow E</text><text x="145" y="-4">Tip</text>
    <text x="39" y="35">65</text><text x="75" y="30">57</text><text x="110" y="17">38</text>
   </g>
-  <text x="10" y="229">Solid outline = finished edge. Add 5 mm around cut edges if hemming.</text>
-  <text x="10" y="236">Dashed purple = spar line or rod centerline. Rod labels are lengths in mm.</text>
+  <text x="10" y="229">Solid outline = rigid sheet cut line or finished cloth edge. Add 5 mm for hems.</text>
+  <text x="10" y="236">Dashed purple = spar line or cloth rib. Rib lengths are in mm.</text>
   <text x="10" y="243">Attach each panel only to its own spar. Leave the elbow edges free.</text>
  </g>
 </svg>

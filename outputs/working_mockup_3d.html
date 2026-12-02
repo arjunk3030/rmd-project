@@ -8,10 +8,10 @@ body{font:14px system-ui,sans-serif;margin:0;background:#11151c;color:#dde3ea}#w
 </style></head><body><nav style="padding:12px 16px;background:#1b2634"><a href="index.html">All demos</a> · <a href="single_face_3d.html">Same face</a> · <a href="direct_3d.html">Split faces</a> · <a href="direct_2d.html">2D linkage</a> · <a href="bat_3d.html">Bat</a> · <a href="diagnostics/index.html">Evidence plots</a></nav><div id="wrap"><div id="view">
 <canvas id="cv" width="980" height="640"></canvas>
 <div class="controls"><button id="play">Pause</button><input id="scrub" type="range" min="0" max="71" value="0" style="flex:1"><label>Speed <select id="speed"><option>0.5</option><option selected>1</option><option>2</option><option>4</option></select></label><button id="front">Front view</button><label><input id="spin" type="checkbox">orbit</label></div>
-<div class="controls"><label>View <select id="mechanism"><option value="full">Full mechanism</option><option value="inner">Right shoulder linkage only</option></select></label><label><input id="membranes" type="checkbox" checked>cloth wings &amp; rods</label><label>Wing layout <select id="wing-layout"><option value="down">Along linkage plane</option><option value="perpendicular">Perpendicular toward rear</option><option value="front">Perpendicular toward face</option></select></label><label><input id="cover" type="checkbox" checked>face &amp; standoffs</label><button id="collision" style="display:none">Show collision</button><label id="conflict-control" style="display:none"><input id="highlight" type="checkbox">highlight A–B</label><label id="hardware-control" style="display:none"><input id="hardware" type="checkbox" checked>bearings & fasteners</label><label><input id="labels" type="checkbox">labels</label><label><input id="structure" type="checkbox" checked>frame & motor</label></div>
+<div class="controls"><label>View <select id="mechanism"><option value="full">Full mechanism</option><option value="inner">Right shoulder linkage only</option></select></label><label><input id="membranes" type="checkbox" checked>wing panels</label><label>Wing layout <select id="wing-layout"><option value="down">Along linkage plane · rigid sheet</option><option value="perpendicular">Perpendicular toward rear · cloth + ribs</option></select></label><label><input id="cover" type="checkbox" checked>face &amp; standoffs</label><button id="collision" style="display:none">Show collision</button><label id="conflict-control" style="display:none"><input id="highlight" type="checkbox">highlight A–B</label><label id="hardware-control" style="display:none"><input id="hardware" type="checkbox" checked>bearings & fasteners</label><label><input id="labels" type="checkbox">labels</label><label><input id="structure" type="checkbox" checked>frame & motor</label></div>
 <div class="controls"><label>Panels <select id="panel-shape"><option value="tapered">Tapered</option><option value="rectangular">Rectangular</option></select></label><label>Pitch <input id="panel-pitch" type="range" min="-10" max="30" step="1"><span id="pitch-value"></span>°</label><button id="reset-panels">Reset panels</button></div>
 <p id="preview-note" class="note"></p><p class="note">One input-shaft revolution is one wingbeat.</p>
-</div><aside id="side"><h1 id="view-title"></h1><p id="mechanism-note"></p><p><a id="other-design">Compare physical layouts</a> · <a id="files">Build references</a></p><p><a href="wings/cloth-wing-pattern-1to1.svg">Full-size cloth pattern</a></p><p><a href="bat_face/bat_face_112pct_15mm_mounted.stl" download>Mounted face STL</a> · <a href="bat_face/bat_standoff_36mm.stl" download>Standoff STL (print three)</a></p><div id="status"></div><div id="hud"></div>
+</div><aside id="side"><h1 id="view-title"></h1><p id="mechanism-note"></p><p><a id="other-design">Compare physical layouts</a> · <a id="files">Build references</a></p><p><a href="wings/cloth-wing-pattern-1to1.svg">Full-size wing pattern</a></p><p><a href="bat_face/bat_face_112pct_15mm_mounted.stl" download>Mounted face STL</a> · <a href="bat_face/bat_standoff_36mm.stl" download>Standoff STL (print three)</a></p><div id="status"></div><div id="hud"></div>
 <div id="full-details"><h2>Legend</h2><div style="color:#ffe23b">Yellow · cropped L shoulder link &amp; outer spar</div><div style="color:#438bff">Blue · printed linkage</div><h2>Dimensions / limits</h2><table id="dims"></table></div>
 </aside></div><script>
 // Printed solids and illustrative axial hardware, using the saved joint centers.
@@ -270,16 +270,26 @@ function mountedFacePolygons(model,wallX,chin) {
 }
 
 // Each pattern follows its own spar, including the axial offset between the links.
-function drawClothWings(frame, patterns, poly, line, direction) {
+function drawWingPanels(frame, patterns, poly, line, cloth) {
  const parts=Object.fromEntries(frame.parts.map(part=>[part.name,part]));
  for(const side of ['R','L'])for(const [i,name] of ['inner_spar','outer_spar'].entries()){
   const {p,q}=parts[side+'/'+name], length=Math.hypot(q[1]-p[1],q[2]-p[2]);
   const uy=(q[1]-p[1])/length,uz=(q[2]-p[2])/length,sign=Math.sign(uy);
-  const at=([u,v])=>direction ? [p[0]+direction*v,p[1]+uy*u,p[2]+uz*u] : [p[0]+Math.sign(p[0])*2.2,p[1]+uy*u+sign*uz*v,p[2]+uz*u-sign*uy*v];
+  const at=([u,v])=>cloth ? [p[0]+v,p[1]+uy*u,p[2]+uz*u] : [p[0]+Math.sign(p[0])*2.2,p[1]+uy*u+sign*uz*v,p[2]+uz*u-sign*uy*v];
   const {outline,lines}=patterns[i], points=outline.map(at);
-  poly(points,i?'rgba(97,69,118,.86)':'rgba(75,54,93,.88)');
-  for(let j=0;j<points.length;j++)line(points[j],points[(j+1)%points.length],'#b08ebc',.9);
-  for(const [a,b] of lines)line(at(a),at(b),'#dfc8e7',1.25);
+  if(cloth){
+   poly(points,i?'rgba(97,69,118,.86)':'rgba(75,54,93,.88)');
+   for(let j=0;j<points.length;j++)line(points[j],points[(j+1)%points.length],'#b08ebc',.9);
+   for(const [a,b] of lines)line(at(a),at(b),'#dfc8e7',1.25);
+  }else{
+   // 2 mm sheet preview. Each sheet is rigidly attached to its own link.
+   const back=points.map(([x,y,z])=>[x+Math.sign(x)*2,y,z]);
+   poly(points,'#754d39');poly(back,i?'#a87752':'#bd8a62');
+   for(let j=0;j<points.length;j++){
+    const k=(j+1)%points.length;
+    poly([points[j],points[k],back[k],back[j]],'#5f3f33');
+   }
+  }
  }
 }
 
@@ -323,7 +333,7 @@ function draw(){
  if(!view.inner)for(const face of fr.rigid_faces||[])poly(face.points,face.color);
  if(META.cloth_wings && elById('membranes').checked && !view.inner){
   const layout=elById('wing-layout').value;
-  drawClothWings(fr,META.cloth_wings,poly,line,layout==='front'?-1:layout==='perpendicular'?1:0);
+  drawWingPanels(fr,META.cloth_wings,poly,line,layout==='perpendicular');
  }
  if(elById('membranes').checked)for(const[n,q]of Object.entries(view.panels))poly(q,BAT?(n.includes('inner')?'#342a39':'#443347'):n.includes('inner')?'rgba(42,157,143,.5)':'rgba(233,196,106,.45)');
  for(const p of view.parts){const n=p.name;if(MOCKUP&&!/motor_shaft|shoulder_shaft/.test(n))continue;if(n.includes('_finger_'))continue;if(BAT&&!view.inner&&!elById('structure').checked&&!n.includes('spar'))continue;if(!view.inner&&!elById('structure').checked&&/shaft|hub|clamp|frame_spacer|motor_pilot/.test(n))continue;const col=META.integrated_crank&&n.includes('crank2_direct')?'#438bff':n.includes('spar')?'#e8ecf1':/crank1|coupler1/.test(n)?'#438bff':n.includes('rocker1')?'#17becf':/crank2|rod2/.test(n)?'#ff8c1a':n.includes('elbow_horn')?'#ef5959':'#9faab6';line(p.p,p.q,BAT?'#5f4656':col,/shaft|hub/.test(n)?3.2:n.includes('pin_')?1.2:2.8);}
