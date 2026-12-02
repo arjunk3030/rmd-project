@@ -22,7 +22,7 @@ def write_viewer(frames,meta,dimensions,audit,path,*,generate_related=True):
         renderer = (Path(__file__).parent/'templates/mounted_face.js').read_text()
         html = html.replace('/* MOUNTED_FACE */', renderer)
         html = html.replace('>bat cover</label>', '>face &amp; standoffs</label>')
-        html = html.replace('<div id="status">', '<p><a href="bat_face/bat_face_112pct_15mm_mounted.stl" download>Mounted face STL</a> · <a href="bat_face/bat_standoff_39mm.stl" download>Standoff STL (print three)</a></p><div id="status">')
+        html = html.replace('<div id="status">', '<p><a href="bat_face/bat_face_112pct_15mm_mounted.stl" download>Mounted face STL</a> · <a href="bat_face/bat_standoff_36mm.stl" download>Standoff STL (print three)</a></p><div id="status">')
     if meta.get('mockup'):
         start=html.index('<h2>How to read it</h2>');end=html.index('<h2>Dimensions / limits</h2>',start)
         settings=meta.get('mockup_settings',{})

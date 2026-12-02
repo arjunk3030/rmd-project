@@ -17,9 +17,9 @@ OUT = ROOT / 'outputs/bat_face'
 RECORD = np.dtype([('normal', '<f4', 3), ('xyz', '<f4', (3,3)), ('attr', '<u2')])
 centers = np.array([[-6.5, 46.5], [6.5, 46.5], [0, 13]])
 depth = 1.8
-gap = 39
+gap = 36
 # (height above wall, radius), including a flat registration shoulder and glue allowance.
-profile = [(0,5), (1.6,5), (3.6,3), (36.5,3), (38,4), (gap,4),
+profile = [(0,5), (1.6,5), (3.6,3), (gap-2.5,3), (gap-1,4), (gap,4),
            (gap,2.5), (gap+1.35,2.5), (gap+1.6,2.25)]
 angle = np.arange(96)*2*np.pi/96
 unit = np.column_stack((np.cos(angle),np.sin(angle)))
@@ -56,7 +56,7 @@ def write_solid(name, triangles):
     return mesh
 
 rings=[ring([0,0],radius,z) for z,radius in profile]
-write_solid('bat_standoff_39mm.stl',np.concatenate([cap(rings[0])[:,::-1],
+write_solid('bat_standoff_36mm.stl',np.concatenate([cap(rings[0])[:,::-1],
             *(sides(a,b) for a,b in zip(rings,rings[1:])),cap(rings[-1])]))
 
 base=np.fromfile(OUT/'bat_face_112pct_15mm_googly.stl',dtype=RECORD,offset=84)['xyz']

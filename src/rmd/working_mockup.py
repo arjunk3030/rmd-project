@@ -103,7 +103,7 @@ def build():
             'Gear to ground':'3.5 mm nominal with walls on level ground',
             'Gear / shaft':'Gear tips overlap the modeled continuous Ø6 mm shoulder shaft by up to 2.2 mm', 'Upper hole to edge':'1.46 mm',
             'Motor':'Zip-tied above rear wall · matching 25-tooth gear · mount height illustrative',
-            'Face':'Three glue-on posts · two upper and one lower · 39 mm projection'}
+            'Face':'Three glue-on posts · two upper and one lower · 36 mm projection'}
     write_viewer(frames, meta, dims, audit, OUTPUT_DIR / 'working_mockup_3d.html')
     out = OUTPUT_DIR / 'working_mockup'
     out.mkdir(exist_ok=True)
@@ -128,7 +128,7 @@ modeled continuous 6 mm shoulder shaft is only 32 mm from that same axis.
 That is about 2.2 mm interference if the shaft crosses the gear plane. Check
 the actual axial shaft arrangement and gear mesh before powering the mechanism.
 
-Use three identical 39 mm standoffs for the 112% face and 15 mm eyes.
+Use three identical 36 mm standoffs for the 112% face and 15 mm eyes.
 Each 5 mm tip locates in a blind 1.8 mm recess. Center the face on the
 wall, dry-fit the feet, and cycle the real hardware before gluing.
 """)

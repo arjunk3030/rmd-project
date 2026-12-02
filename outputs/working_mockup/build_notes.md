@@ -16,6 +16,6 @@ modeled continuous 6 mm shoulder shaft is only 32 mm from that same axis.
 That is about 2.2 mm interference if the shaft crosses the gear plane. Check
 the actual axial shaft arrangement and gear mesh before powering the mechanism.
 
-Use three identical 39 mm standoffs for the 112% face and 15 mm eyes.
+Use three identical 36 mm standoffs for the 112% face and 15 mm eyes.
 Each 5 mm tip locates in a blind 1.8 mm recess. Center the face on the
 wall, dry-fit the feet, and cycle the real hardware before gluing.
