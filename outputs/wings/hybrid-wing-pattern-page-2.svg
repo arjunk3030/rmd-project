@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200mm" height="252mm" viewBox="0 0 200 252">
+<rect width="200" height="252" fill="white"/>
+<g font-family="sans-serif" fill="#26232a" font-size="3.4" stroke-width=".35">
+<text x="10" y="10" font-size="5.5" font-weight="bold">Bat wing · combined build</text>
+<text x="10" y="17">Page 2 of 2. Print at 100%. Flip pieces for the other wing.</text>
+<path d="M130 27h50 m-50 -2v4 m50 -4v4" stroke="#222"/><text x="145" y="34">50 mm check</text>
+<text x="10" y="35" font-weight="bold">OUTER · matte black rigid sheet</text>
+<g transform="translate(14 51)">
+<path d="M0 0H150" stroke="#666" stroke-dasharray="2 1"/><text y="-4">E</text>
+<polygon points="37,0 175,0 180,2 162,13 144,34 123,24 106,42 85,30 66,45 48,32 37,38" fill="#dedde1" stroke="#292830"/>
+<circle cx="42" cy="0" r="3" fill="none" stroke="#165b76"/><circle cx="118" cy="0" r="3" fill="none" stroke="#165b76"/>
+</g>
+<text x="10" y="109">Share the two outer spacer locations with the cloth leading rod.</text>
+<text x="10" y="130" font-weight="bold">INNER · rear-facing cloth</text>
+<g transform="translate(24 148)">
+<path d="M0 0H41" stroke="#666" stroke-dasharray="2 1"/><text y="-4">S reference</text>
+<polygon points="41,0 83,0 88,14 82,28 73,21 65,34 54,24 47,33 41,25" fill="#dedde1" stroke="#292830"/>
+<path d="M41 0H83" stroke="#165b76"/><path d="M47 0L47 30" stroke="#76548e" stroke-dasharray="2 1"/><text x="49" y="15.0">30 mm</text><path d="M64 0L65 31" stroke="#76548e" stroke-dasharray="2 1"/><text x="66" y="15.5">31 mm</text><path d="M81 0L82 25" stroke="#76548e" stroke-dasharray="2 1"/><text x="83" y="12.5">25 mm</text>
+</g>
+<text x="10" y="205">Fix the 42 mm leading rod to the inner sheet, along the line 43 mm below S–E.</text>
+<text x="10" y="213">Bind the carbon ribs to the leading rod. Add 5 mm for cloth hems.</text>
+<text x="10" y="221">The inner and outer assemblies move separately. Leave the elbow gap free.</text>
+</g></svg>

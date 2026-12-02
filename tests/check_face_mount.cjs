@@ -80,10 +80,25 @@ const boxGap = (a,b) => Math.hypot(...a.map(([lo,hi],i)=>Math.max(0,lo-b[i][1],b
 let panelGap=Infinity, mountGap=Infinity;
 for(const frame of frames){
   const panels=[], mounts=[], hardware=[];
-  drawHybrid(frame,hybrid,p=>panels.push(bounds(p)),()=>{},(a,b)=>mounts.push([a,b]));
+  drawHybrid(frame,hybrid,p=>panels.push({p,b:bounds(p)}),()=>{},(a,b)=>mounts.push([a,b]));
   drawMockup(frame,cfg,(p,color)=>hardware.push({p,color,b:bounds(p)}),true,false,true);
   for(const {points:p} of face)hardware.push({p,b:bounds(p)});
-  for(const panel of panels)for(const {b} of hardware)panelGap=Math.min(panelGap,boxGap(panel,b));
+  for(const panel of panels)for(const {p,b} of hardware){
+    let gap=boxGap(panel.b,b);
+    if(gap<4){
+      // A plane through the wing face separates it from some objects whose
+      // world-axis bounding boxes overlap it.
+      const [a,v,w]=panel.p;
+      const u=v.map((q,i)=>q-a[i]), t=w.map((q,i)=>q-a[i]);
+      const n=[u[1]*t[2]-u[2]*t[1],u[2]*t[0]-u[0]*t[2],u[0]*t[1]-u[1]*t[0]];
+      const len=Math.hypot(...n);
+      if(len>1e-8){
+        const d=p.map(q=>q.reduce((sum,x,i)=>sum+(x-a[i])*n[i]/len,0));
+        gap=Math.max(gap,Math.min(...d),-Math.max(...d));
+      }
+    }
+    panelGap=Math.min(panelGap,gap);
+  }
   for(const [a,b] of mounts)for(const item of hardware){
     const [lo,hi]=item.b[0], from=Math.min(a[0],b[0]),to=Math.max(a[0],b[0]);
     if(hi<=from+1e-5||lo>=to-1e-5)continue;

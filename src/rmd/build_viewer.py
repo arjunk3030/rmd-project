@@ -24,7 +24,7 @@ def write_viewer(frames,meta,dimensions,audit,path,*,generate_related=True):
         html = html.replace('/* MOUNTED_FACE */', renderer)
         html = html.replace('/* CLOTH_WINGS */', (Path(__file__).parent/'templates/cloth_wings.js').read_text())
         html = html.replace('>panels</label>', '>wing panels</label>')
-        html = html.replace('<div id="status">', '<p><a href="wings/hybrid-wing-pattern.svg">Combined build pattern</a></p><div id="status">')
+        html = html.replace('<div id="status">', '<p><a href="wings/hybrid-wing-pattern.svg">Wing pattern page 1</a> · <a href="wings/hybrid-wing-pattern-page-2.svg">Page 2</a></p><div id="status">')
 
         html = html.replace('>bat cover</label>', '>face &amp; standoffs</label>')
         html = html.replace('<div id="status">', '<p><a href="bat_face/bat_face_112pct_15mm_mounted.stl" download>Mounted face STL</a> · <a href="bat_face/bat_standoff_36mm.stl" download>Standoff STL (print three)</a></p><div id="status">')
