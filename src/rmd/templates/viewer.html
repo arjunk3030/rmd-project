@@ -15,11 +15,12 @@ body{font:14px system-ui,sans-serif;margin:0;background:#11151c;color:#dde3ea}#w
 <div id="full-details"><h2>How to read it</h2><div><span class="sw" style="background:#438bff"></span>A crank and connecting rod</div><div><span class="sw" style="background:#17becf"></span>A rocker, rigid with inner wing</div><div><span class="sw" style="background:#ff8c1a"></span>Elbow drive crank and rod</div><div><span class="sw" style="background:#ef5959"></span>Outer-wing output lever</div><div><span class="sw" style="background:#9faab6"></span>Shafts, clamps, bearing blocks and motor</div><h2>Dimensions / limits</h2><table id="dims"></table></div>
 </aside></div><script>
 /* MOCKUP_GEOMETRY */
+/* MOUNTED_FACE */
 const DATA=__DATA__,META=__META__,DIMS=__DIMS__,AUDIT=__AUDIT__;
 const BAT=!!META.bat_preview;
 const MOCKUP=!!META.mockup;
 const elById=id=>document.getElementById(id);
-if(META.design_id==='direct'&&!BAT){elById('cover').checked=false;elById('cover').parentElement.style.display='none';}
+if(META.design_id==='direct'&&!BAT&&!META.face_mount){elById('cover').checked=false;elById('cover').parentElement.style.display='none';}
 if(MOCKUP){document.body.classList.add('mockup');elById('membranes').checked=false;elById('hardware-control').style.display='';if(!META.split_mockup){elById('conflict-control').style.display='';elById('collision').style.display='';}}
 if(BAT){elById('structure').checked=false;elById('cv').style.background='#c7c3cc';elById('other-design').textContent='Original mechanical view';}
 elById('mechanism').value='full';elById('scrub').max=DATA.length-1;elById('panel-shape').value=META.panel_style;elById('panel-pitch').value=META.panel_pitch_deg;
@@ -38,12 +39,18 @@ function panelPitchPoint(point,leadingX,angle,mirror,beta){const c=point[0]-lead
 function previewPanels(fr,style,pitch){const out={},beta=pitch*Math.PI/180;for(const[name,q]of Object.entries(fr.panel_variants[style])){const a=(name.includes('inner')?fr.alpha_deg:fr.alpha_deg-fr.F_deg)*Math.PI/180,m=name.startsWith('R/')?1:-1;out[name]=[q[0],q[1],panelPitchPoint(q[2],q[1][0],a,m,beta),panelPitchPoint(q[3],q[0][0],a,m,beta)];}return out;}
 function previewRibs(fr,style,pitch){const out={};for(const[name,rib]of Object.entries(fr.rib_variants[style])){const inner=name.includes('inner'),m=name.startsWith('R/')?1:-1,j=+name.split('_').at(-1),f=(inner?[.3,.75]:[.15,.55,.9])[j],q=fr.panel_variants[style][name.split('/')[0]+'/'+(inner?'inner':'outer')+'_panel'],lead=q[0][0]+f*(q[1][0]-q[0][0]),a=(inner?fr.alpha_deg:fr.alpha_deg-fr.F_deg)*Math.PI/180;out[name]={p:rib.p,q:panelPitchPoint(rib.q,lead,a,m,pitch*Math.PI/180)};}return out;}
 function viewGeometry(fr,style,pitch){const inner=elById('mechanism').value==='inner',allowed=new Set(['crank1','coupler1','rocker1','inner_spar','pin_A','pin_B','fastener_A','fastener_B','nut_A','nut_B']),keep=n=>!inner||n==='R/inner_panel'||n.startsWith('R/inner_finger_');return{inner,parts:fr.parts.filter(p=>!inner||(p.name.startsWith('R/')&&allowed.has(p.name.split('/')[1]))),panels:Object.fromEntries(Object.entries(previewPanels(fr,style,pitch)).filter(([n])=>keep(n))),ribs:Object.fromEntries(Object.entries(previewRibs(fr,style,pitch)).filter(([n])=>keep(n))),gears:inner?[]:fr.gears};}
+const mountedFace=META.face_mount ? (() => {
+ const inputZ=DATA[0].parts.find(p=>p.name==="R/crank1").p[2];
+ const wallX=Math.min(...META.mockup_settings.support_planes_x_mm)-2;
+ return mountedFacePolygons(META.face_mount,wallX,inputZ+META.face_mount.post_rise-META.face_mount.post_centers[0][1]);
+})() : [];
 function draw(){
  const fr=DATA[Math.floor(frame)%DATA.length],B=camBasis(),items=[],style=elById('panel-shape').value,pitch=+elById('panel-pitch').value,view=viewGeometry(fr,style,pitch);
  const line=(a,b,col,w)=>items.push({kind:'l',a,b,col,w,d:(proj(a,B)[2]+proj(b,B)[2])/2}),poly=(pts,col,holes=[])=>items.push({kind:'p',pts,col,holes,d:pts.reduce((s,p)=>s+proj(p,B)[2],0)/pts.length});
  function box(obj,col){const c=obj.center,h=obj.size.map(v=>v/2),p=[];for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1])p.push([c[0]+x*h[0],c[1]+y*h[1],c[2]+z*h[2]]);for(const ids of[[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]])poly(ids.map(i=>p[i]),col);for(const[i,j]of[[0,1],[1,3],[3,2],[2,0],[4,5],[5,7],[7,6],[6,4],[0,4],[1,5],[2,6],[3,7]])line(p[i],p[j],'#63778a',.6);}
  if(!view.inner&&elById('structure').checked){for(const b of META.boxes)box(b,b.name.includes('motor')?'rgba(77,92,112,.7)':'rgba(81,109,133,.2)');for(const b of (MOCKUP?[]:META.plates)){box(b,'rgba(123,153,173,.22)');for(let j=0;j<b.holes.length;j++){const h=b.holes[j],p=circlePts(h,b.hole_radii?.[j]??b.hole_radius);for(let i=0;i<p.length-1;i++)line(p[i],p[i+1],'#b7d6ed',1);}}}
  if(!view.inner&&elById('cover').checked&&(BAT||META.design_id!=='direct')){if(BAT){for(const f of META.costume)poly(f.points,f.color);}else for(const q of META.covers||[])poly(q,'#17131b');}
+ if(!view.inner && elById('cover').checked)for(const face of mountedFace)poly(face.points,face.color);
  if(MOCKUP)drawMockup(fr,META.mockup_settings,poly,elById('hardware').checked,elById('highlight').checked,elById('structure').checked);
  if(!view.inner)for(const face of fr.rigid_faces||[])poly(face.points,face.color);
  if(elById('membranes').checked)for(const[n,q]of Object.entries(view.panels))poly(q,BAT?(n.includes('inner')?'#342a39':'#443347'):n.includes('inner')?'rgba(42,157,143,.5)':'rgba(233,196,106,.45)');

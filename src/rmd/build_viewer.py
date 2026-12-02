@@ -17,6 +17,12 @@ def write_viewer(frames,meta,dimensions,audit,path,*,generate_related=True):
     if meta.get('design_id')=='direct' and not meta.get('bat_preview'):
         meta['other_viewer']='direct_3d.html' if meta.get('integrated_crank') else 'single_face_3d.html'
     html=HTML.replace("/* MOCKUP_GEOMETRY */", (Path(__file__).parent/"templates/mockup_geometry.js").read_text() if meta.get("mockup") else "")
+    if path.name == 'working_mockup_3d.html':
+        meta['face_mount'] = json.loads((CONFIG_DIR/'presentation/mounted_face.json').read_text())
+        renderer = (Path(__file__).parent/'templates/mounted_face.js').read_text()
+        html = html.replace('/* MOUNTED_FACE */', renderer)
+        html = html.replace('>bat cover</label>', '>face &amp; standoffs</label>')
+        html = html.replace('<div id="status">', '<p><a href="bat_face/bat_face_112pct_15mm_mounted.stl" download>Mounted face STL</a> · <a href="bat_face/bat_standoff_39mm.stl" download>Standoff STL (print two)</a></p><div id="status">')
     if meta.get('mockup'):
         start=html.index('<h2>How to read it</h2>');end=html.index('<h2>Dimensions / limits</h2>',start)
         settings=meta.get('mockup_settings',{})
