@@ -7,12 +7,12 @@
   <text x="135" y="32">50 mm check</text>
   <text x="10" y="29" font-weight="bold">INNER · shoulder to elbow</text>
   <g transform="translate(25 48)">
-   <path d="M18 0 H114 Q121 17 119 40 L116 72 Q99 52 84 88 Q60 63 40 77 Q20 51 18 0 Z" fill="#e9e1ed" stroke="#222" stroke-width=".35"/>
-   <path d="M18 0 H114 M39 1 L41 74 M73 1 L84 85" stroke="#76548e" stroke-width=".65" stroke-dasharray="2 1" fill="none"/>
-   <path d="M0 0H18 M114 0H125" stroke="#555" stroke-width=".25" stroke-dasharray="1 1"/>
+   <path d="M20 0 H103 L108 3 Q98 13 90 29 Q78 20 68 45 Q55 32 42 56 Q30 42 21 46 Q18 22 20 0 Z" fill="#e9e1ed" stroke="#222" stroke-width=".35"/>
+   <path d="M20 0 H103 M32 1 L42 53 M52 1 L68 42" stroke="#76548e" stroke-width=".65" stroke-dasharray="2 1" fill="none"/>
+   <path d="M0 0H20 M103 0H125" stroke="#555" stroke-width=".25" stroke-dasharray="1 1"/>
    <circle cx="0" cy="0" r="1" fill="none" stroke="#555" stroke-width=".3"/><circle cx="125" cy="0" r="1" fill="none" stroke="#555" stroke-width=".3"/>
    <text x="-8" y="-4">Shoulder S</text><text x="118" y="-4">Elbow E</text>
-   <text x="38" y="33">73</text><text x="74" y="37">85</text>
+   <text x="34" y="31">53</text><text x="59" y="25">44</text>
   </g>
   <text x="10" y="143" font-weight="bold">OUTER · elbow to tip</text>
   <g transform="translate(16 158)">
