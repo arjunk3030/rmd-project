@@ -23,8 +23,8 @@
    <text x="-4" y="-4">Elbow E</text><text x="145" y="-4">Tip</text>
    <text x="39" y="35">65</text><text x="75" y="30">57</text><text x="110" y="17">38</text>
   </g>
-  <text x="10" y="229">Solid outline = rigid sheet cut line or finished cloth edge. Add 5 mm for hems.</text>
-  <text x="10" y="236">Dashed purple = spar line or cloth rib. Rib lengths are in mm.</text>
+  <text x="10" y="229">Cut 1.5 mm rigid sheet on the solid outline. Fit to the front face of each link.</text>
+  <text x="10" y="236">Allow 0.35 mm for adhesive. Keep the elbow collar clear of the sheet tip.</text>
   <text x="10" y="243">Attach each panel only to its own spar. Leave the elbow edges free.</text>
  </g>
 </svg>

@@ -103,6 +103,7 @@ def build():
             'Gear to ground':'3.5 mm nominal with walls on level ground',
             'Gear / shaft':'Gear tips overlap the modeled continuous Ø6 mm shoulder shaft by up to 2.2 mm', 'Upper hole to edge':'1.46 mm',
             'Motor':'Zip-tied above rear wall · matching 25-tooth gear · mount height illustrative',
+            'Wing clearance':'Allow 150 mm of open space below the wall base for the downstroke.',
             'Face':'Three glue-on posts · two upper and one lower · 36 mm projection'}
     write_viewer(frames, meta, dims, audit, OUTPUT_DIR / 'working_mockup_3d.html')
     out = OUTPUT_DIR / 'working_mockup'

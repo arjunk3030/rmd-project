@@ -6,7 +6,7 @@
 <path d="M137 26h50 m-50 -2v4 m50 -4v4" fill="none" stroke="#222" stroke-width=".35"/><text x="156" y="33">50 mm</text>
 <text x="9" y="33">INNER · align with the solid diagonal arm from B to elbow E</text>
 <g transform="translate(24 44)">
-<path d="M23 0 H102 Q110 19 109 49 Q92 36 84 76 Q63 51 49 81 Q29 67 23 25 Z" fill="#dfdce2" stroke="#222" stroke-width=".35"/>
+<path d="M33 0 H102 Q110 19 109 49 Q92 36 84 76 Q63 51 49 81 Q36 67 33 25 Z" fill="#dfdce2" stroke="#222" stroke-width=".35"/>
 <path d="M41 0 L49 78 M44 0 L84 73 M47 0 L108 46" stroke="#665273" stroke-dasharray="2 1" fill="none" stroke-width=".6"/>
 <text x="0" y="-3">B</text><text x="115" y="-3">E</text><text x="47.6" y="54.6">78</text><text x="73.0" y="51.1">83</text><text x="90.7" y="32.2">76</text>
 <circle cx="38" cy="0" r="2" fill="none" stroke="#367285"/><circle cx="91" cy="0" r="2" fill="none" stroke="#367285"/>
@@ -18,7 +18,7 @@
 <text x="0" y="-3">E</text><text x="145" y="-3">Spar tip</text><text x="48.3" y="48.3">69</text><text x="73.7" y="43.4">69</text><text x="97.7" y="32.2">76</text><text x="118.2" y="18.9">90</text><text x="138.7" y="3.5">111</text>
 <circle cx="38" cy="0" r="2" fill="none" stroke="#367285"/><circle cx="127" cy="0" r="2" fill="none" stroke="#367285"/>
 </g>
-<text x="9" y="231">Use 1.5 mm carbon. Leading rods: inner 79 mm, outer 126 mm. Rib cuts shown above.</text>
+<text x="9" y="231">Use 1.5 mm carbon. Leading rods: inner 69 mm, outer 126 mm. Rib cuts shown above.</text>
 <text x="9" y="238">Bind ribs to leading rods; sleeve or tape them to cloth. Enclose rod tips in pockets.</text>
 <text x="9" y="245">Blue circles = lash leading rod to rear edge of link. Add 5 mm around cloth for hems.</text>
 <text x="9" y="252">Leave the elbow gap open. Paper-fit both panels through one complete cycle first.</text>
