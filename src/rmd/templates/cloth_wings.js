@@ -2,10 +2,11 @@
 function drawWingPanels(frame, patterns, poly, line, cloth) {
  const parts=Object.fromEntries(frame.parts.map(part=>[part.name,part]));
  for(const side of ['R','L'])for(const [i,name] of ['inner_spar','outer_spar'].entries()){
-  const {p,q}=parts[side+'/'+name], length=Math.hypot(q[1]-p[1],q[2]-p[2]);
+  const {p:origin,q}=parts[side+'/'+name];
+  const p=cloth && i===0?parts[side+'/rocker1'].q:origin;
+  const length=Math.hypot(q[1]-p[1],q[2]-p[2]);
   const uy=(q[1]-p[1])/length,uz=(q[2]-p[2])/length,sign=Math.sign(uy);
-  const clothSpan=u=>u+(i===1?Math.max(0,u-105)*.24:0);
-  const at=([u,v])=>cloth ? [p[0]+v*1.08,p[1]+uy*clothSpan(u),p[2]+uz*clothSpan(u)] : [p[0]+Math.sign(p[0])*2.2,p[1]+uy*u+sign*uz*v,p[2]+uz*u-sign*uy*v];
+  const at=([u,v])=>cloth ? [p[0]+1.85+v,p[1]+uy*u,p[2]+uz*u] : [p[0]+Math.sign(p[0])*2.2,p[1]+uy*u+sign*uz*v,p[2]+uz*u-sign*uy*v];
   const {outline,lines}=patterns[i], points=outline.map(at);
   if(cloth){
    poly(points,i?'#30313a':'#272830');

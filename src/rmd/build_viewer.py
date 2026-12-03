@@ -23,31 +23,35 @@ def write_viewer(frames,meta,dimensions,audit,path,*,generate_related=True):
         html = html.replace('/* MOUNTED_FACE */', renderer)
         import re
         import xml.etree.ElementTree as ET
-        pattern = ET.parse(path.parent/'wings/cloth-wing-pattern-1to1.svg')
-        meta['cloth_wings'] = []
-        for group in pattern.findall('.//{*}g[@transform]'):
-            outline, ribs, *_ = group.findall('{*}path')
-            points = []
-            for cmd, values in re.findall(r'([MLHQZ])([^MLHQZ]*)', outline.get('d')):
-                xs = [float(x) for x in values.split()]
-                if cmd in 'ML':
-                    points.append(xs)
-                elif cmd == 'H':
-                    points.append([xs[0], points[-1][1]])
-                elif cmd == 'Q':
-                    a, b = points[-1]
-                    cx, cy, x, y = xs
-                    for step in range(1, 9):
-                        t = step/8
-                        points.append([(1-t)**2*a+2*t*(1-t)*cx+t*t*x,
-                                       (1-t)**2*b+2*t*(1-t)*cy+t*t*y])
-            lines = [[[float(a),float(b)],[float(c),float(d)]] for a,b,c,d in
-                     re.findall(r'M(\d+) (\d+)\s*L(\d+) (\d+)', ribs.get('d'))]
-            meta['cloth_wings'].append(dict(outline=points,lines=lines))
+        def read_panels(filename):
+            pattern = ET.parse(path.parent/'wings'/filename)
+            panels = []
+            for group in pattern.findall('.//{*}g[@transform]'):
+                outline, ribs, *_ = group.findall('{*}path')
+                points = []
+                for cmd, values in re.findall(r'([MLHQZ])([^MLHQZ]*)', outline.get('d')):
+                    xs = [float(x) for x in values.split()]
+                    if cmd in 'ML':
+                        points.append(xs)
+                    elif cmd == 'H':
+                        points.append([xs[0], points[-1][1]])
+                    elif cmd == 'Q':
+                        a, b = points[-1]
+                        cx, cy, x, y = xs
+                        for step in range(1, 9):
+                            t = step/8
+                            points.append([(1-t)**2*a+2*t*(1-t)*cx+t*t*x,
+                                           (1-t)**2*b+2*t*(1-t)*cy+t*t*y])
+                lines = [[[float(a),float(b)],[float(c),float(d)]] for a,b,c,d in
+                         re.findall(r'M(\d+) (\d+)\s*L(\d+) (\d+)', ribs.get('d'))]
+                panels.append(dict(outline=points,lines=lines))
+            return panels
+        meta['cloth_wings'] = read_panels('cloth-wing-pattern-1to1.svg')
+        meta['rear_wings'] = read_panels('rear-cloth-pattern.svg')
         html = html.replace('/* CLOTH_WINGS */', (Path(__file__).parent/'templates/cloth_wings.js').read_text())
         html = html.replace('<!-- CLOTH_ORIENTATION -->', '<label>Wing layout <select id="wing-layout"><option value="down">Along linkage plane · rigid sheet</option><option value="perpendicular">Perpendicular toward rear · cloth + ribs</option></select></label>')
         html = html.replace('>panels</label>', '>wing panels</label>')
-        html = html.replace('<div id="status">', '<p><a href="wings/cloth-wing-pattern-1to1.svg">Full-size along-linkage pattern</a></p><div id="status">')
+        html = html.replace('<div id="status">', '<p><a href="wings/cloth-wing-pattern-1to1.svg">Along-linkage pattern</a> · <a href="wings/rear-cloth-pattern.svg">Rear cloth pattern</a></p><div id="status">')
 
         html = html.replace('>bat cover</label>', '>face &amp; standoffs</label>')
         html = html.replace('<div id="status">', '<p><a href="bat_face/bat_face_112pct_15mm_mounted.stl" download>Mounted face STL</a> · <a href="bat_face/bat_standoff_36mm.stl" download>Standoff STL (print three)</a></p><div id="status">')

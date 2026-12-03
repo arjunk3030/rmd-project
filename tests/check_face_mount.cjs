@@ -73,6 +73,7 @@ console.log(frames.length,'poses, gap to moving geometry:',moving.toFixed(2),
 const layouts=vm.runInNewContext('META.cloth_wings',sandbox);
 assert.equal(layouts.length,2);
 assert.deepEqual(Array.from(layouts,p=>p.lines.length),[2,3]);
+assert.deepEqual(Array.from(vm.runInNewContext('META.rear_wings',sandbox),p=>p.lines.length),[3,5]);
 element('membranes').checked=true;
 for(const layout of ['down','perpendicular']){
   element('wing-layout').value=layout;
