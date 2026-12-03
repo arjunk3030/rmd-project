@@ -75,8 +75,10 @@ assert.equal(layouts.length,2);
 assert.deepEqual(Array.from(layouts,p=>p.lines.length),[2,3]);
 assert.deepEqual(Array.from(vm.runInNewContext('META.rear_wings',sandbox),p=>p.lines.length),[3,5]);
 element('membranes').checked=true;
-for(const layout of ['down','perpendicular']){
-  element('wing-layout').value=layout;
-  for(let i=0;i<frames.length;i++)vm.runInNewContext('frame='+i+';draw()',sandbox);
+vm.runInNewContext(`const originalWingDraw=drawWingPanels; let layers=[];
+drawWingPanels=(...args)=>{layers.push(args[4]);originalWingDraw(...args);};`,sandbox);
+for(let i=0;i<frames.length;i++){
+  const layers=vm.runInNewContext('layers=[];frame='+i+';draw();layers',sandbox);
+  assert.deepEqual(Array.from(layers),[false,true]);
 }
-console.log('Both wing layouts draw through all saved poses');
+console.log('Rigid and cloth layers drawn together in every saved pose');

@@ -49,7 +49,6 @@ def write_viewer(frames,meta,dimensions,audit,path,*,generate_related=True):
         meta['cloth_wings'] = read_panels('cloth-wing-pattern-1to1.svg')
         meta['rear_wings'] = read_panels('rear-cloth-pattern.svg')
         html = html.replace('/* CLOTH_WINGS */', (Path(__file__).parent/'templates/cloth_wings.js').read_text())
-        html = html.replace('<!-- CLOTH_ORIENTATION -->', '<label>Wing layout <select id="wing-layout"><option value="down">Along linkage plane · rigid sheet</option><option value="perpendicular">Perpendicular toward rear · cloth + ribs</option></select></label>')
         html = html.replace('>panels</label>', '>wing panels</label>')
         html = html.replace('<div id="status">', '<p><a href="wings/cloth-wing-pattern-1to1.svg">Along-linkage pattern</a> · <a href="wings/rear-cloth-pattern.svg">Rear cloth pattern</a></p><div id="status">')
 
