@@ -7,9 +7,9 @@
   <text x="135" y="32">50 mm check</text>
   <text x="10" y="29" font-weight="bold">INNER · shoulder to elbow</text>
   <g transform="translate(25 48)">
-   <path d="M18 0 H112 L116 5 Q109 19 100 39 Q86 28 75 65 Q59 47 42 84 Q29 61 21 64 Q17 32 18 0 Z" fill="#e9e1ed" stroke="#222" stroke-width=".35"/>
-   <path d="M18 0 H112 M32 1 L42 81 M52 1 L75 62" stroke="#76548e" stroke-width=".65" stroke-dasharray="2 1" fill="none"/>
-   <path d="M0 0H18 M112 0H125" stroke="#555" stroke-width=".25" stroke-dasharray="1 1"/>
+   <path d="M26 0 H111 L113 5 Q109 19 100 39 Q86 28 75 65 Q59 47 42 84 Q32 61 28 64 Q28 32 26 0 Z" fill="#e9e1ed" stroke="#222" stroke-width=".35"/>
+   <path d="M26 0 H111 M32 1 L42 81 M52 1 L75 62" stroke="#76548e" stroke-width=".65" stroke-dasharray="2 1" fill="none"/>
+   <path d="M0 0H26 M111 0H125" stroke="#555" stroke-width=".25" stroke-dasharray="1 1"/>
    <circle cx="0" cy="0" r="1" fill="none" stroke="#555" stroke-width=".3"/><circle cx="125" cy="0" r="1" fill="none" stroke="#555" stroke-width=".3"/>
    <text x="-8" y="-4">Shoulder S</text><text x="118" y="-4">Elbow E</text>
    <text x="34" y="37">81</text><text x="59" y="30">65</text>

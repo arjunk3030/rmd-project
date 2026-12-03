@@ -50,7 +50,7 @@ def write_viewer(frames,meta,dimensions,audit,path,*,generate_related=True):
         meta['rear_wings'] = read_panels('rear-cloth-pattern.svg')
         html = html.replace('/* CLOTH_WINGS */', (Path(__file__).parent/'templates/cloth_wings.js').read_text())
         html = html.replace('>panels</label>', '>wing panels</label>')
-        html = html.replace('<div id="status">', '<p><a href="wings/cloth-wing-pattern-1to1.svg">Along-linkage pattern</a> · <a href="wings/rear-cloth-pattern.svg">Rear cloth pattern</a></p><div id="status">')
+        html = html.replace('<div id="status">', '<p><a href="wings/bat-wing-cut-templates.pdf">Full-size cardboard and cloth templates (PDF)</a></p><p><a href="wings/cloth-wing-pattern-1to1.svg">Along-linkage pattern</a> · <a href="wings/rear-cloth-pattern.svg">Rear cloth pattern</a></p><div id="status">')
 
         html = html.replace('>bat cover</label>', '>face &amp; standoffs</label>')
         html = html.replace('<div id="status">', '<p><a href="bat_face/bat_face_112pct_15mm_mounted.stl" download>Mounted face STL</a> · <a href="bat_face/bat_standoff_36mm.stl" download>Standoff STL (print three)</a></p><div id="status">')

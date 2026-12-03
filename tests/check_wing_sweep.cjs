@@ -194,13 +194,16 @@ for(const [i,w] of wings.entries())for(const p of [...solids,...wings.slice(0,i)
   // Tangency of the leading rod to its own mounting face is intentional.
   const mount=w.name.endsWith('cloth')&&p.name===w.name[0]+(w.name.includes('inner')?' shoulder L':' outer L');
   if(mount && Math.abs(w.axial[0]-p.axial[1])<1e-8)continue;
-  pairs.push([w,p]);
+  // The adhesive layer locates the cardboard against its own link.
+  const rigid = w.name.endsWith('rigid') || p.name.endsWith('rigid');
+  const ownLink = w.name.endsWith('rigid') && p.name===w.name[0]+(w.name.includes('inner')?' shoulder L':' outer L');
+  pairs.push([w,p,rigid && !ownLink ? 2 : 0]);
 }
 let certifiedFloor=Infinity,intervals=0;
 function verify(t,h,pending,checkFloor){
   const state=sample(t,h),cache=new Map();
   function envelope(p){if(!cache.has(p))cache.set(p,swept(p,state));return cache.get(p);}
-  const unresolved=pending.filter(([w,p])=>gap(envelope(w),envelope(p))<=1e-8);
+  const unresolved=pending.filter(([w,p,margin])=>gap(envelope(w),envelope(p))<=margin+1e-8);
   // The axis at index 21 is vertical. Certify the lowest point to 1 mm.
   if(checkFloor){
     const low=Math.min(...wings.map(w=>envelope(w)[21][0]))-ground;
